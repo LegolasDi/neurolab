@@ -4797,7 +4797,7 @@ const state = {
   classifierQuery: '',
   mindMapFilter: 'all',
   hideTestTitle: true,
-  selectedPatientKey: 'all',
+  selectedPatientKey: '__current__',
   profile: { age: 0, sex: 'all', name: '' },
   activeTestId: null,
   testMode: 'step',
@@ -6548,7 +6548,7 @@ function renderSymptomMindMapBlock(latestMap) {
     const centerNode = `
       <g transform="translate(${cx}, ${cy})">
         <circle r="54" fill="#0f172a" stroke="#0f766e" stroke-width="3.5" />
-        <text y="-8" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#ffffff">${escapeXml(state.selectedPatientKey === 'all' ? 'Профиль' : getPatientDisplayName(state.selectedPatientKey).slice(0, 14))}</text>
+        <text y="-8" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#ffffff">${escapeXml(state.selectedPatientKey === '__current__' ? 'Текущий приём' : getPatientDisplayName(state.selectedPatientKey).slice(0, 14))}</text>
         <text y="8" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#5eead4">${escapeXml(ageStr)}</text>
         <text y="24" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#94a3b8">${filteredRecs.length} метод.</text>
       </g>`;
@@ -6605,11 +6605,18 @@ function getPatientKey(rec) {
   return n || '__unnamed__';
 }
 function getPatientDisplayName(key) {
+  if (key === '__current__') return 'Текущий приём';
   return key === '__unnamed__' ? 'Без ФИО / кода' : key;
 }
+function getCurrentSessionHistory() {
+  return state.history.filter(rec => !rec.savedToArchive);
+}
+function getSavedArchiveHistory() {
+  return state.history.filter(rec => rec.savedToArchive === true);
+}
 function getFilteredHistory() {
-  if (state.selectedPatientKey === 'all') return state.history;
-  return state.history.filter(rec => getPatientKey(rec) === state.selectedPatientKey);
+  if (state.selectedPatientKey === '__current__') return getCurrentSessionHistory();
+  return getSavedArchiveHistory().filter(rec => getPatientKey(rec) === state.selectedPatientKey);
 }
 
 function renderHistoryView() {
@@ -6626,9 +6633,11 @@ function renderHistoryView() {
     `;
   }
 
-  // Build rich patient directory
+  // Build separate Current Session + Saved Patient Archive directory
+  const currentList = getCurrentSessionHistory();
+  const archiveList = getSavedArchiveHistory();
   const patientMeta = {};
-  state.history.forEach(rec => {
+  archiveList.forEach(rec => {
     const pk = getPatientKey(rec);
     if (!patientMeta[pk]) {
       patientMeta[pk] = { count: 0, age: rec.profile.age || 0, lastDate: rec.timestamp || '', note: rec.doctorNote || '' };
@@ -6636,20 +6645,20 @@ function renderHistoryView() {
     patientMeta[pk].count++;
     if (!patientMeta[pk].note && rec.doctorNote) patientMeta[pk].note = rec.doctorNote;
   });
-  if (state.selectedPatientKey !== 'all' && !patientMeta[state.selectedPatientKey]) {
-    state.selectedPatientKey = 'all';
+  if (state.selectedPatientKey !== '__current__' && !patientMeta[state.selectedPatientKey]) {
+    state.selectedPatientKey = '__current__';
   }
   const activeHistory = getFilteredHistory();
 
   const patientPills = [
-    `<button type="button" data-select-patient="all" class="text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors border ${state.selectedPatientKey === 'all' ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-teal-400'}">
-      <div class="font-bold">Все пациенты</div>
-      <div class="text-[11px] opacity-75 mt-0.5">Протоколов: ${state.history.length}</div>
+    `<button type="button" data-select-patient="__current__" class="text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors border ${state.selectedPatientKey === '__current__' ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-teal-400'}">
+      <div class="font-bold">Текущий приём</div>
+      <div class="text-[11px] opacity-75 mt-0.5">Несохранённых: ${currentList.length}</div>
     </button>`,
     ...Object.entries(patientMeta).map(([pk, m]) => {
       const active = state.selectedPatientKey === pk;
       return `<button type="button" data-select-patient="${pk.replace(/"/g, '&quot;')}" class="text-left px-3.5 py-2.5 rounded-xl text-xs transition-colors border ${active ? 'bg-teal-700 text-white border-teal-700 shadow-xs' : 'bg-white text-slate-800 border-slate-200 hover:border-teal-400'}">
-        <div class="font-bold">${getPatientDisplayName(pk)}</div>
+        <div class="font-bold">📁 ${getPatientDisplayName(pk)}</div>
         <div class="text-[11px] ${active ? 'text-teal-100' : 'text-slate-500'} mt-0.5">${m.age > 0 ? m.age + ' лет · ' : ''}методик: ${m.count}</div>
         ${m.note ? `<div class="text-[10px] ${active ? 'text-teal-200' : 'text-slate-400'} truncate max-w-[180px] mt-0.5">${m.note}</div>` : ''}
       </button>`;
@@ -6710,7 +6719,7 @@ function renderHistoryView() {
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" id="saveProtocolModalBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white shadow-xs transition-colors">Сохранить протокол</button>
           <button type="button" id="exportAllTextBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 hover:border-teal-500 text-slate-700 transition-colors">Копировать сводку</button>
-          <button type="button" id="clearHistoryBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-colors">${state.selectedPatientKey === 'all' ? 'Очистить всё' : 'Удалить карточку пациента'}</button>
+          <button type="button" id="clearHistoryBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-colors">${state.selectedPatientKey === '__current__' ? 'Очистить всё (новый пациент)' : 'Удалить карточку пациента'}</button>
         </div>
       </div>
 
@@ -6719,6 +6728,12 @@ function renderHistoryView() {
         <div class="flex flex-wrap gap-2">${patientPills}</div>
       </div>
 
+      ${activeHistory.length === 0 ? `
+      <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center shadow-xs">
+        <h2 class="text-base font-bold text-slate-900 mb-1.5">Текущий приём очищен — можно обследовать нового пациента</h2>
+        <p class="text-xs sm:text-sm text-slate-500 mb-5">Все ранее сохранённые карточки пациентов надёжно остались в картотеке выше.</p>
+        <button type="button" id="goCatalogFromEmptySessionBtn" class="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition-colors">Перейти к методикам</button>
+      </div>` : `
       ${renderClinicalLinksBlock(latestByTest)}
 
       ${renderSymptomMindMapBlock(latestByTest)}
@@ -6728,7 +6743,7 @@ function renderHistoryView() {
         <div class="relative h-64 w-full"><canvas id="summaryChartCanvas"></canvas></div>
       </div>
 
-      <div class="space-y-3">${rows}</div>
+      <div class="space-y-3">${rows}</div>`}
     </div>
   `;
 }
@@ -6806,22 +6821,33 @@ function bindHistoryEvents() {
 
   document.getElementById('exportAllTextBtn').addEventListener('click', () => {
     const activeList = getFilteredHistory();
-    const pTitle = state.selectedPatientKey === 'all' ? 'ВСЕ ПАЦИЕНТЫ' : getPatientDisplayName(state.selectedPatientKey);
+    const pTitle = state.selectedPatientKey === '__current__' ? 'ТЕКУЩИЙ ПРИЁМ' : getPatientDisplayName(state.selectedPatientKey);
     const lines = ['ЛАБОРАТОРИЯ НЕЙРОНАУК — СВОДНЫЙ ОТЧЁТ (' + pTitle + ')', ''];
     activeList.forEach((rec, i) => lines.push((i + 1) + '. ' + rec.testCode + ' (' + rec.timestamp + ', возраст ' + (rec.profile.age > 0 ? rec.profile.age + ' л.' : 'не указан') + '): ' + rec.result.primaryValue + ' — ' + rec.result.level));
     copyTextSafe(lines.join('\n'));
   });
+  const emptySessionBtn = document.getElementById('goCatalogFromEmptySessionBtn');
+  if (emptySessionBtn) emptySessionBtn.addEventListener('click', () => { state.view = 'catalog'; render(); });
+
   document.getElementById('clearHistoryBtn').addEventListener('click', () => {
-    if (state.selectedPatientKey === 'all') {
-      openModal('Очистить все протоколы?', 'Все сохранённые результаты тестирования в этом браузере будут удалены без возможности восстановления.', () => {
-        state.history = []; saveHistory(); closeModal(); showToast('История протоколов очищена'); render();
+    if (state.selectedPatientKey === '__current__') {
+      openModal('Очистить текущий приём для нового пациента?', 'Результаты текущего приёма будут очищены, а поля в шапке сброшены. Все сохранённые карточки пациентов в картотеке останутся нетронутыми.', () => {
+        state.history = state.history.filter(rec => rec.savedToArchive === true);
+        state.profile = { age: 0, sex: 'all', name: '' };
+        const pNameInput = document.getElementById('patientNameInput');
+        const pAgeInput = document.getElementById('patientAgeInput');
+        const pSexSelect = document.getElementById('patientSexSelect');
+        if (pNameInput) pNameInput.value = '';
+        if (pAgeInput) pAgeInput.value = 0;
+        if (pSexSelect) pSexSelect.value = 'all';
+        saveHistory(); closeModal(); showToast('Текущий приём очищен. Можно начинать работу с новым пациентом.'); render();
       });
     } else {
       const pName = getPatientDisplayName(state.selectedPatientKey);
-      openModal('Удалить протоколы пациента?', 'Будут удалены все сохранённые протоколы для: ' + pName + '.', () => {
-        state.history = state.history.filter(rec => getPatientKey(rec) !== state.selectedPatientKey);
-        state.selectedPatientKey = 'all';
-        saveHistory(); closeModal(); showToast('Протоколы пациента удалены'); render();
+      openModal('Удалить карточку пациента из картотеки?', 'Будут удалены сохранённые протоколы только для пациента: ' + pName + '.', () => {
+        state.history = state.history.filter(rec => !(rec.savedToArchive === true && getPatientKey(rec) === state.selectedPatientKey));
+        state.selectedPatientKey = '__current__';
+        saveHistory(); closeModal(); showToast('Карточка пациента удалена'); render();
       });
     }
   });
@@ -7657,7 +7683,7 @@ function openSavePatientModal(singleRec) {
   const baseProfile = singleRec ? singleRec.profile : state.profile;
   const defaultName = (baseProfile && baseProfile.name)
     ? baseProfile.name
-    : (state.selectedPatientKey !== 'all' && state.selectedPatientKey !== '__unnamed__' ? state.selectedPatientKey : '');
+    : (state.selectedPatientKey !== '__current__' && state.selectedPatientKey !== '__unnamed__' ? state.selectedPatientKey : '');
   nameEl.value = defaultName;
   ageEl.value = (baseProfile && baseProfile.age) ? baseProfile.age : (state.profile.age || 0);
   sexEl.value = (baseProfile && baseProfile.sex) ? baseProfile.sex : (state.profile.sex || 'all');
@@ -7694,15 +7720,20 @@ function openSavePatientModal(singleRec) {
 
     if (_saveTargetRec) {
       _saveTargetRec.profile = { ..._saveTargetRec.profile, name, age, sex };
+      _saveTargetRec.savedToArchive = true;
       if (note) _saveTargetRec.doctorNote = note;
     } else {
-      // Assign all currently visible / unnamed protocols to this patient
-      const targets = state.selectedPatientKey === 'all'
-        ? state.history.filter(r => getPatientKey(r) === '__unnamed__')
+      const targets = state.selectedPatientKey === '__current__'
+        ? getCurrentSessionHistory()
         : getFilteredHistory();
-      const listToUpdate = targets.length ? targets : (state.history.length ? [state.history[0]] : []);
-      listToUpdate.forEach(r => {
+      if (!targets.length) {
+        showToast('Нет новых тестов для сохранения в картотеку', 'error');
+        closeSaveModal();
+        return;
+      }
+      targets.forEach(r => {
         r.profile = { ...r.profile, name, age, sex };
+        r.savedToArchive = true;
         if (note) r.doctorNote = note;
       });
     }
