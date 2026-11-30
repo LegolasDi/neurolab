@@ -1,0 +1,26 @@
+{
+  "name": "Лаборатория нейронаук — Центр ментального здоровья «Семейный доктор»",
+  "short_name": "Нейролаб",
+  "description": "Клиническая психодиагностика онлайн: 44 валидированные методики, нейропсихологические пробы и классификатор МКБ-10/11/DSM-5.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -2,7 +2,13 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Нейролаб" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%230f766e%22%2F%3E%3Cg%20transform%3D%22translate%2812%2C12%29%20scale%281.66%29%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9.5%202A2.5%202.5%200%200%201%2012%204.5v15a2.5%202.5%200%200%201-4.96.44%202.5%202.5%200%200%201-2.96-3.08%203%203%200%200%201-.34-5.58%202.5%202.5%200%200%201%201.32-4.24%202.5%202.5%200%200%201%201.98-3A2.5%202.5%200%200%201%209.5%202Z%22%2F%3E%3Cpath%20d%3D%22M14.5%202A2.5%202.5%200%200%200%2012%204.5v15a2.5%202.5%200%200%200%204.96.44%202.5%202.5%200%200%200%202.96-3.08%203%203%200%200%200%20.34-5.58%202.5%202.5%200%200%200-1.32-4.24%202.5%202.5%200%200%200-1.98-3A2.5%202.5%200%200%200%2014.5%202Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
   <title>Лаборатория нейронаук. Центр ментального здоровья сети клиник «Семейный доктор»</title>
   <meta name="description" content="Лаборатория нейронаук — Центр ментального здоровья сети клиник «Семейный доктор». Онлайн-платформа клинической психодиагностики: 44 валидированные методик (PHQ-9, GAD-7, HADS, DASS-21, BDI Бека, BHS, C-SSRS, ShARS Шихана, STAI Спилбергера-Ханина, LSAS Либовица, тест Филлипса, MDQ, ASRM, HCL-33, ISI, СМОЛ, 16PF Кеттелла, Шмишек, TAS-20-R, GI-45, TIPI-RU, ASRS v1.1, AQ-10, RAADS-14, CAT-Q, EAT-26, DEBQ, PHQ-15, матрицы Равена) с расчётом по оригинальным ключам и возрастным нормам." />
@@ -85,6 +91,19 @@
       body { background: #ffffff !important; }
       .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
     }
+    button, .option-card, .schulte-cell, .tmt-node, .raven-tile {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    header {
+      padding-top: env(safe-area-inset-top);
+    }
+    footer {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    @media (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -114,7 +133,7 @@
           Методики
         </button>
         <button type="button" data-nav="history" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5">
-          <span>Протоколы</span>
+          <span>Сохранённые протоколы</span>
           <span id="historyCountBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-700">0</span>
         </button>
         <button type="button" data-nav="classifier" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition-colors">
@@ -161,6 +180,11 @@
           <input id="patientNameInput" type="text" placeholder="Код пациента (опц.)"
             class="w-36 sm:w-44 px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-teal-400" />
         </label>
+
+        <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none" title="Во время прохождения теста пациент не увидит клиническое название методики">
+          <input id="hideTestTitleToggle" type="checkbox" checked class="accent-teal-500 w-3.5 h-3.5 rounded" />
+          <span>Скрывать название теста</span>
+        </label>
       </div>
 
       <div id="ageGroupBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-teal-900/60 text-teal-200 border border-teal-700/60">
@@ -187,6 +211,10 @@
         Результаты расчётов основаны на опубликованных психометрических ключах и не заменяют очную диагностику врача-психиатра или клинического психолога.
       </div>
       <div class="shrink-0 text-slate-400">Все данные хранятся локально в браузере</div>
+    </div>
+    <div id="iosInstallHint" class="hidden border-t border-teal-100 bg-teal-50/70 px-4 py-2.5 text-center text-xs text-teal-900 no-print">
+      <span>Установите как приложение на iPhone: нажмите в Safari <strong>«Поделиться»</strong> → <strong>«На экран «Домой»»</strong></span>
+      <button id="dismissIosHintBtn" type="button" class="ml-3 px-2 py-0.5 rounded bg-white/80 border border-teal-200 text-teal-800 font-semibold hover:bg-white">Скрыть</button>
     </div>
     <div class="border-t border-slate-100 py-2.5 text-center text-xs font-medium text-slate-600">
       Создано клиническим психологом Калмыковым Дмитрием Алексеевичем
@@ -4729,6 +4757,8 @@ const state = {
   classifierDomain: 'all',
   classifierQuery: '',
   mindMapFilter: 'all',
+  hideTestTitle: true,
+  selectedPatientKey: 'all',
   profile: { age: 0, sex: 'all', name: '' },
   activeTestId: null,
   testMode: 'step',
@@ -5849,10 +5879,15 @@ function renderTestView() {
       </div>
 
       <div class="mb-4">
+        ${state.hideTestTitle ? `
+        <div class="flex items-center gap-2.5 mb-1">
+          <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-teal-700 text-white">Тестирование</span>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900">${(test.isVisualMatrix || test.isSchulte || test.isStroop || test.isTmt || test.isGoNoGo || test.isLuscher) ? 'Интерактивная методика' : 'Психологический опросник'}</h1>
+        </div>` : `
         <div class="flex items-center gap-2.5 mb-1">
           <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-900 text-white">${test.code}</span>
           <h1 class="text-lg sm:text-xl font-bold text-slate-900">${test.title}</h1>
-        </div>
+        </div>`}
         <p class="text-sm text-slate-600">${test.instruction}</p>
       </div>
 
@@ -5860,7 +5895,7 @@ function renderTestView() {
         <div class="h-full bg-teal-600 transition-all duration-300" style="width: ${progressPct}%"></div>
       </div>
 
-      ${ageBanner}
+      ${state.hideTestTitle ? '' : ageBanner}
       ${bodyHtml}
     </div>
   `;
@@ -6471,7 +6506,7 @@ function renderSymptomMindMapBlock(latestMap) {
     const centerNode = `
       <g transform="translate(${cx}, ${cy})">
         <circle r="54" fill="#0f172a" stroke="#0f766e" stroke-width="3.5" />
-        <text y="-8" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">Профиль</text>
+        <text y="-8" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#ffffff">${escapeXml(state.selectedPatientKey === 'all' ? 'Профиль' : getPatientDisplayName(state.selectedPatientKey).slice(0, 14))}</text>
         <text y="8" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#5eead4">${escapeXml(ageStr)}</text>
         <text y="24" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#94a3b8">${filteredRecs.length} метод.</text>
       </g>`;
@@ -6522,6 +6557,19 @@ function renderSymptomMindMapBlock(latestMap) {
     </div>`;
 }
 
+
+function getPatientKey(rec) {
+  const n = (rec && rec.profile && rec.profile.name) ? rec.profile.name.trim() : '';
+  return n || '__unnamed__';
+}
+function getPatientDisplayName(key) {
+  return key === '__unnamed__' ? 'Без ФИО / кода' : key;
+}
+function getFilteredHistory() {
+  if (state.selectedPatientKey === 'all') return state.history;
+  return state.history.filter(rec => getPatientKey(rec) === state.selectedPatientKey);
+}
+
 function renderHistoryView() {
   if (!state.history.length) {
     return `
@@ -6536,12 +6584,31 @@ function renderHistoryView() {
     `;
   }
 
-  const latestByTest = {};
+  // Build patient directory
+  const patientCounts = {};
   state.history.forEach(rec => {
+    const pk = getPatientKey(rec);
+    patientCounts[pk] = (patientCounts[pk] || 0) + 1;
+  });
+  if (state.selectedPatientKey !== 'all' && !patientCounts[state.selectedPatientKey]) {
+    state.selectedPatientKey = 'all';
+  }
+  const activeHistory = getFilteredHistory();
+
+  const patientPills = [
+    `<button type="button" data-select-patient="all" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${state.selectedPatientKey === 'all' ? 'bg-slate-900 text-white' : 'bg-white text-slate-700 border border-slate-200 hover:border-teal-400'}">Все пациенты (${state.history.length})</button>`,
+    ...Object.entries(patientCounts).map(([pk, cnt]) => {
+      const active = state.selectedPatientKey === pk;
+      return `<button type="button" data-select-patient="${pk.replace(/"/g, '&quot;')}" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${active ? 'bg-teal-700 text-white' : 'bg-white text-slate-700 border border-slate-200 hover:border-teal-400'}">${getPatientDisplayName(pk)} (${cnt})</button>`;
+    })
+  ].join('');
+
+  const latestByTest = {};
+  activeHistory.forEach(rec => {
     if (!latestByTest[rec.testId]) latestByTest[rec.testId] = rec;
   });
 
-  const rows = state.history.map(rec => {
+  const rows = activeHistory.map(rec => {
     const sev = severityClasses(rec.result.severityColor);
     const pd = getProvisionalDiagnosis(rec);
     const pdLine = pd && !pd.isNormal
@@ -6587,10 +6654,20 @@ function renderHistoryView() {
           <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Сохранённые протоколы и сводный профиль</h1>
           <p class="text-sm text-slate-600">Все пройденные методики с учётом возраста пациента на момент тестирования.</p>
         </div>
-        <div class="flex items-center gap-2">
-          <button type="button" id="exportAllTextBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 hover:border-teal-500 text-slate-700 transition-colors">Копировать сводку</button>
-          <button type="button" id="clearHistoryBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-colors">Очистить историю</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="exportAllTextBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 hover:border-teal-500 text-slate-700 transition-colors">Копировать сводку</button>
+          <button type="button" id="exportPatientJsonBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-teal-50 border border-teal-200 hover:bg-teal-100 text-teal-800 transition-colors">Сохранить карточку (.json)</button>
+          <label class="px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 hover:border-teal-500 text-slate-700 transition-colors cursor-pointer">
+            Загрузить (.json)
+            <input id="importPatientJsonInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+          <button type="button" id="clearHistoryBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-colors">${state.selectedPatientKey === 'all' ? 'Очистить всё' : 'Удалить протоколы пациента'}</button>
         </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Картотека пациентов (выберите пациента для фильтрации протоколов, связок и карты):</div>
+        <div class="flex flex-wrap gap-2">${patientPills}</div>
       </div>
 
       ${renderClinicalLinksBlock(latestByTest)}
@@ -6666,15 +6743,78 @@ function bindHistoryEvents() {
       saveHistory(); showToast('Протокол удалён'); render();
     });
   });
+  document.querySelectorAll('[data-select-patient]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.selectedPatientKey = btn.getAttribute('data-select-patient');
+      render();
+    });
+  });
+
+  const exportJsonBtn = document.getElementById('exportPatientJsonBtn');
+  if (exportJsonBtn) {
+    exportJsonBtn.addEventListener('click', () => {
+      const list = getFilteredHistory();
+      const label = state.selectedPatientKey === 'all' ? 'vse_pacienty' : getPatientDisplayName(state.selectedPatientKey).replace(/[^a-zA-Zа-яА-Я0-9_-]+/g, '_');
+      const payload = { exportedAt: new Date().toISOString(), patient: state.selectedPatientKey === 'all' ? 'Все пациенты' : getPatientDisplayName(state.selectedPatientKey), records: list };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'protokoly_' + label + '.json';
+      a.click();
+      showToast('Карточка пациента сохранена (.json)');
+    });
+  }
+
+  const importJsonInput = document.getElementById('importPatientJsonInput');
+  if (importJsonInput) {
+    importJsonInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.records) ? parsed.records : []);
+          const existingIds = new Set(state.history.map(r => r.id));
+          let added = 0;
+          incoming.forEach(rec => {
+            if (rec && rec.id && rec.testId && !existingIds.has(rec.id)) {
+              state.history.unshift(rec);
+              existingIds.add(rec.id);
+              added++;
+            }
+          });
+          saveHistory();
+          showToast('Загружено протоколов: ' + added);
+          render();
+        } catch (err) {
+          showToast('Не удалось прочитать файл JSON', 'error');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    });
+  }
+
   document.getElementById('exportAllTextBtn').addEventListener('click', () => {
-    const lines = ['ЛАБОРАТОРИЯ НЕЙРОНАУК — СВОДНЫЙ ОТЧЁТ ПО ПРОТОКОЛАМ', ''];
-    state.history.forEach((rec, i) => lines.push((i + 1) + '. ' + rec.testCode + ' (' + rec.timestamp + ', возраст ' + rec.profile.age + ' л.): ' + rec.result.primaryValue + ' — ' + rec.result.level));
+    const activeList = getFilteredHistory();
+    const pTitle = state.selectedPatientKey === 'all' ? 'ВСЕ ПАЦИЕНТЫ' : getPatientDisplayName(state.selectedPatientKey);
+    const lines = ['ЛАБОРАТОРИЯ НЕЙРОНАУК — СВОДНЫЙ ОТЧЁТ (' + pTitle + ')', ''];
+    activeList.forEach((rec, i) => lines.push((i + 1) + '. ' + rec.testCode + ' (' + rec.timestamp + ', возраст ' + (rec.profile.age > 0 ? rec.profile.age + ' л.' : 'не указан') + '): ' + rec.result.primaryValue + ' — ' + rec.result.level));
     copyTextSafe(lines.join('\n'));
   });
   document.getElementById('clearHistoryBtn').addEventListener('click', () => {
-    openModal('Очистить все протоколы?', 'Все сохранённые результаты тестирования в этом браузере будут удалены без возможности восстановления.', () => {
-      state.history = []; saveHistory(); closeModal(); showToast('История протоколов очищена'); render();
-    });
+    if (state.selectedPatientKey === 'all') {
+      openModal('Очистить все протоколы?', 'Все сохранённые результаты тестирования в этом браузере будут удалены без возможности восстановления.', () => {
+        state.history = []; saveHistory(); closeModal(); showToast('История протоколов очищена'); render();
+      });
+    } else {
+      const pName = getPatientDisplayName(state.selectedPatientKey);
+      openModal('Удалить протоколы пациента?', 'Будут удалены все сохранённые протоколы для: ' + pName + '.', () => {
+        state.history = state.history.filter(rec => getPatientKey(rec) !== state.selectedPatientKey);
+        state.selectedPatientKey = 'all';
+        saveHistory(); closeModal(); showToast('Протоколы пациента удалены'); render();
+      });
+    }
   });
 }
 
@@ -6683,7 +6823,7 @@ function renderSummaryChart() {
   const canvas = document.getElementById('summaryChartCanvas');
   if (!canvas) return;
   const latestByCode = {};
-  state.history.forEach(rec => { if (!latestByCode[rec.testCode]) latestByCode[rec.testCode] = rec; });
+  getFilteredHistory().forEach(rec => { if (!latestByCode[rec.testCode]) latestByCode[rec.testCode] = rec; });
   const items = Object.values(latestByCode);
 
   state.summaryChartInstance = new Chart(canvas.getContext('2d'), {
@@ -7477,6 +7617,14 @@ function init() {
 
   document.getElementById('patientSexSelect').addEventListener('change', (e) => { state.profile.sex = e.target.value; render(); });
   document.getElementById('patientNameInput').addEventListener('input', (e) => { state.profile.name = e.target.value; });
+  const hideToggle = document.getElementById('hideTestTitleToggle');
+  if (hideToggle) {
+    hideToggle.checked = state.hideTestTitle;
+    hideToggle.addEventListener('change', (e) => {
+      state.hideTestTitle = e.target.checked;
+      if (state.view === 'test') render();
+    });
+  }
   document.getElementById('modalCancelBtn').addEventListener('click', closeModal);
   document.getElementById('modalConfirmBtn').addEventListener('click', () => { if (typeof modalConfirmCallback === 'function') modalConfirmCallback(); });
 
@@ -7484,6 +7632,30 @@ function init() {
 }
 
 document.addEventListener('DOMContentLoaded', init);
+
+// PWA Service Worker & iOS install hint
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+(function initIosInstallHint() {
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  const dismissed = localStorage.getItem('neurolab_ios_hint_dismissed') === '1';
+  const hint = document.getElementById('iosInstallHint');
+  const dismissBtn = document.getElementById('dismissIosHintBtn');
+  if (hint && isIos && !isStandalone && !dismissed) {
+    hint.classList.remove('hidden');
+  }
+  if (dismissBtn && hint) {
+    dismissBtn.addEventListener('click', () => {
+      hint.classList.add('hidden');
+      try { localStorage.setItem('neurolab_ios_hint_dismissed', '1'); } catch (e) {}
+    });
+  }
+})();
+
 </script>
 </body>
 </html>
