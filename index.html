@@ -221,6 +221,45 @@
     </div>
   </footer>
 
+  <!-- Save Protocol to Patient Card Modal -->
+  <div id="savePatientModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900 mb-1">Сохранить протокол в картотеку</h3>
+      <p class="text-xs text-slate-500 mb-4">Протокол сохранится прямо на сайте в карточке выбранного пациента (в этом браузере).</p>
+      <div class="space-y-3 mb-5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ФИО или код пациента *</label>
+          <input id="spNameInput" type="text" placeholder="Например: Иванов И.И. или Пациент #104"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-600" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Возраст (лет)</label>
+            <input id="spAgeInput" type="number" min="0" max="99" value="0"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Пол</label>
+            <select id="spSexSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-600">
+              <option value="all">Общая норма</option>
+              <option value="female">Женский</option>
+              <option value="male">Мужской</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Заметка врача (опционально)</label>
+          <input id="spNoteInput" type="text" placeholder="Например: Первичный приём, жалобы на тревогу"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-600" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2.5">
+        <button id="spCancelBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">Отмена</button>
+        <button id="spConfirmBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 transition-colors">Сохранить в картотеку</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 pointer-events-none flex flex-col gap-2"></div>
 
@@ -6010,6 +6049,7 @@ function renderResultView() {
           <span>Все методики</span>
         </button>
         <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="saveSingleProtocolBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-700 hover:bg-teal-800 text-white shadow-xs transition-colors">Сохранить протокол</button>
           <button type="button" id="copyReportBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 hover:border-teal-500 text-slate-700 flex items-center gap-1.5 transition-colors">
             <i data-lucide="copy" class="w-4 h-4"></i>
             <span>Копировать заключение</span>
@@ -6102,6 +6142,8 @@ function bindResultEvents() {
   document.getElementById('resBackCatalogBtn').addEventListener('click', () => { state.view = 'catalog'; render(); });
   document.getElementById('retakeTestBtn').addEventListener('click', () => startTest(rec.testId));
   document.getElementById('printReportBtn').addEventListener('click', () => window.print());
+  const saveSingleBtn = document.getElementById('saveSingleProtocolBtn');
+  if (saveSingleBtn) saveSingleBtn.addEventListener('click', () => openSavePatientModal(rec));
   const openClsBtn = document.getElementById('openClassifierFromResultBtn');
   if (openClsBtn) openClsBtn.addEventListener('click', () => { state.view = 'classifier'; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   document.getElementById('copyReportBtn').addEventListener('click', () => {
@@ -6584,22 +6626,33 @@ function renderHistoryView() {
     `;
   }
 
-  // Build patient directory
-  const patientCounts = {};
+  // Build rich patient directory
+  const patientMeta = {};
   state.history.forEach(rec => {
     const pk = getPatientKey(rec);
-    patientCounts[pk] = (patientCounts[pk] || 0) + 1;
+    if (!patientMeta[pk]) {
+      patientMeta[pk] = { count: 0, age: rec.profile.age || 0, lastDate: rec.timestamp || '', note: rec.doctorNote || '' };
+    }
+    patientMeta[pk].count++;
+    if (!patientMeta[pk].note && rec.doctorNote) patientMeta[pk].note = rec.doctorNote;
   });
-  if (state.selectedPatientKey !== 'all' && !patientCounts[state.selectedPatientKey]) {
+  if (state.selectedPatientKey !== 'all' && !patientMeta[state.selectedPatientKey]) {
     state.selectedPatientKey = 'all';
   }
   const activeHistory = getFilteredHistory();
 
   const patientPills = [
-    `<button type="button" data-select-patient="all" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${state.selectedPatientKey === 'all' ? 'bg-slate-900 text-white' : 'bg-white text-slate-700 border border-slate-200 hover:border-teal-400'}">Все пациенты (${state.history.length})</button>`,
-    ...Object.entries(patientCounts).map(([pk, cnt]) => {
+    `<button type="button" data-select-patient="all" class="text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-colors border ${state.selectedPatientKey === 'all' ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-teal-400'}">
+      <div class="font-bold">Все пациенты</div>
+      <div class="text-[11px] opacity-75 mt-0.5">Протоколов: ${state.history.length}</div>
+    </button>`,
+    ...Object.entries(patientMeta).map(([pk, m]) => {
       const active = state.selectedPatientKey === pk;
-      return `<button type="button" data-select-patient="${pk.replace(/"/g, '&quot;')}" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${active ? 'bg-teal-700 text-white' : 'bg-white text-slate-700 border border-slate-200 hover:border-teal-400'}">${getPatientDisplayName(pk)} (${cnt})</button>`;
+      return `<button type="button" data-select-patient="${pk.replace(/"/g, '&quot;')}" class="text-left px-3.5 py-2.5 rounded-xl text-xs transition-colors border ${active ? 'bg-teal-700 text-white border-teal-700 shadow-xs' : 'bg-white text-slate-800 border-slate-200 hover:border-teal-400'}">
+        <div class="font-bold">${getPatientDisplayName(pk)}</div>
+        <div class="text-[11px] ${active ? 'text-teal-100' : 'text-slate-500'} mt-0.5">${m.age > 0 ? m.age + ' лет · ' : ''}методик: ${m.count}</div>
+        ${m.note ? `<div class="text-[10px] ${active ? 'text-teal-200' : 'text-slate-400'} truncate max-w-[180px] mt-0.5">${m.note}</div>` : ''}
+      </button>`;
     })
   ].join('');
 
@@ -6655,13 +6708,9 @@ function renderHistoryView() {
           <p class="text-sm text-slate-600">Все пройденные методики с учётом возраста пациента на момент тестирования.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="saveProtocolModalBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white shadow-xs transition-colors">Сохранить протокол</button>
           <button type="button" id="exportAllTextBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 hover:border-teal-500 text-slate-700 transition-colors">Копировать сводку</button>
-          <button type="button" id="exportPatientJsonBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-teal-50 border border-teal-200 hover:bg-teal-100 text-teal-800 transition-colors">Сохранить карточку (.json)</button>
-          <label class="px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 hover:border-teal-500 text-slate-700 transition-colors cursor-pointer">
-            Загрузить (.json)
-            <input id="importPatientJsonInput" type="file" accept=".json,application/json" class="hidden" />
-          </label>
-          <button type="button" id="clearHistoryBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-colors">${state.selectedPatientKey === 'all' ? 'Очистить всё' : 'Удалить протоколы пациента'}</button>
+          <button type="button" id="clearHistoryBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-colors">${state.selectedPatientKey === 'all' ? 'Очистить всё' : 'Удалить карточку пациента'}</button>
         </div>
       </div>
 
@@ -6750,49 +6799,9 @@ function bindHistoryEvents() {
     });
   });
 
-  const exportJsonBtn = document.getElementById('exportPatientJsonBtn');
-  if (exportJsonBtn) {
-    exportJsonBtn.addEventListener('click', () => {
-      const list = getFilteredHistory();
-      const label = state.selectedPatientKey === 'all' ? 'vse_pacienty' : getPatientDisplayName(state.selectedPatientKey).replace(/[^a-zA-Zа-яА-Я0-9_-]+/g, '_');
-      const payload = { exportedAt: new Date().toISOString(), patient: state.selectedPatientKey === 'all' ? 'Все пациенты' : getPatientDisplayName(state.selectedPatientKey), records: list };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'protokoly_' + label + '.json';
-      a.click();
-      showToast('Карточка пациента сохранена (.json)');
-    });
-  }
-
-  const importJsonInput = document.getElementById('importPatientJsonInput');
-  if (importJsonInput) {
-    importJsonInput.addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || '{}'));
-          const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.records) ? parsed.records : []);
-          const existingIds = new Set(state.history.map(r => r.id));
-          let added = 0;
-          incoming.forEach(rec => {
-            if (rec && rec.id && rec.testId && !existingIds.has(rec.id)) {
-              state.history.unshift(rec);
-              existingIds.add(rec.id);
-              added++;
-            }
-          });
-          saveHistory();
-          showToast('Загружено протоколов: ' + added);
-          render();
-        } catch (err) {
-          showToast('Не удалось прочитать файл JSON', 'error');
-        }
-      };
-      reader.readAsText(file, 'utf-8');
-    });
+  const saveProtoBtn = document.getElementById('saveProtocolModalBtn');
+  if (saveProtoBtn) {
+    saveProtoBtn.addEventListener('click', () => openSavePatientModal(null));
   }
 
   document.getElementById('exportAllTextBtn').addEventListener('click', () => {
@@ -7632,6 +7641,90 @@ function init() {
 }
 
 document.addEventListener('DOMContentLoaded', init);
+
+
+let _saveTargetRec = null;
+
+function openSavePatientModal(singleRec) {
+  _saveTargetRec = singleRec || null;
+  const modal = document.getElementById('savePatientModal');
+  const nameEl = document.getElementById('spNameInput');
+  const ageEl = document.getElementById('spAgeInput');
+  const sexEl = document.getElementById('spSexSelect');
+  const noteEl = document.getElementById('spNoteInput');
+  if (!modal) return;
+
+  const baseProfile = singleRec ? singleRec.profile : state.profile;
+  const defaultName = (baseProfile && baseProfile.name)
+    ? baseProfile.name
+    : (state.selectedPatientKey !== 'all' && state.selectedPatientKey !== '__unnamed__' ? state.selectedPatientKey : '');
+  nameEl.value = defaultName;
+  ageEl.value = (baseProfile && baseProfile.age) ? baseProfile.age : (state.profile.age || 0);
+  sexEl.value = (baseProfile && baseProfile.sex) ? baseProfile.sex : (state.profile.sex || 'all');
+  noteEl.value = (singleRec && singleRec.doctorNote) ? singleRec.doctorNote : '';
+
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  setTimeout(() => nameEl.focus(), 50);
+}
+
+(function bindSavePatientModal() {
+  const modal = document.getElementById('savePatientModal');
+  const cancelBtn = document.getElementById('spCancelBtn');
+  const confirmBtn = document.getElementById('spConfirmBtn');
+  if (!modal || !cancelBtn || !confirmBtn) return;
+
+  const closeSaveModal = () => {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  };
+  cancelBtn.addEventListener('click', closeSaveModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeSaveModal(); });
+
+  confirmBtn.addEventListener('click', () => {
+    const name = document.getElementById('spNameInput').value.trim();
+    const age = Math.min(99, Math.max(0, parseInt(document.getElementById('spAgeInput').value, 10) || 0));
+    const sex = document.getElementById('spSexSelect').value || 'all';
+    const note = document.getElementById('spNoteInput').value.trim();
+    if (!name) {
+      showToast('Введите ФИО или код пациента', 'error');
+      document.getElementById('spNameInput').focus();
+      return;
+    }
+
+    if (_saveTargetRec) {
+      _saveTargetRec.profile = { ..._saveTargetRec.profile, name, age, sex };
+      if (note) _saveTargetRec.doctorNote = note;
+    } else {
+      // Assign all currently visible / unnamed protocols to this patient
+      const targets = state.selectedPatientKey === 'all'
+        ? state.history.filter(r => getPatientKey(r) === '__unnamed__')
+        : getFilteredHistory();
+      const listToUpdate = targets.length ? targets : (state.history.length ? [state.history[0]] : []);
+      listToUpdate.forEach(r => {
+        r.profile = { ...r.profile, name, age, sex };
+        if (note) r.doctorNote = note;
+      });
+    }
+
+    // Sync top profile bar with this patient
+    state.profile.name = name;
+    state.profile.age = age;
+    state.profile.sex = sex;
+    const pNameInput = document.getElementById('patientNameInput');
+    const pAgeInput = document.getElementById('patientAgeInput');
+    const pSexSelect = document.getElementById('patientSexSelect');
+    if (pNameInput) pNameInput.value = name;
+    if (pAgeInput) pAgeInput.value = age;
+    if (pSexSelect) pSexSelect.value = sex;
+
+    state.selectedPatientKey = name;
+    saveHistory();
+    closeSaveModal();
+    showToast('Протокол сохранён в карточку: ' + name);
+    render();
+  });
+})();
 
 // PWA Service Worker & iOS install hint
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
