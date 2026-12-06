@@ -51,7 +51,6 @@
   </script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
     :root {
@@ -6395,115 +6394,201 @@ async function svgToPngDataUrl(svgEl, outW, outH) {
   });
 }
 
-async function exportElementToPdf(elementId, filename) {
-  const el = document.getElementById(elementId);
-  if (!el) return;
-  if (typeof window.html2pdf !== 'function') {
-    showToast('Открываю печать / сохранение в PDF…');
-    window.print();
+function downloadWordDoc(title, bodyHtml, filename) {
+  const docHtml = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40" lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>${escapeXml(title)}</title>
+  <style>
+    @page Section1 { size: 21.0cm 29.7cm; margin: 1.5cm 1.5cm 1.5cm 1.5cm; }
+    div.Section1 { page: Section1; }
+    body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; color: #0f172a; line-height: 1.45; }
+    h1 { font-size: 16pt; color: #0f766e; margin: 0 0 6pt 0; }
+    h2 { font-size: 12.5pt; color: #0f172a; margin: 14pt 0 6pt 0; border-bottom: 1px solid #cbd5e1; padding-bottom: 3pt; }
+    p { margin: 4pt 0; }
+    .brand { font-size: 9.5pt; color: #0f766e; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4pt; }
+    .meta { width: 100%; border-collapse: collapse; margin: 8pt 0 12pt 0; background: #f8fafc; }
+    .meta td { border: 1px solid #cbd5e1; padding: 5pt 8pt; font-size: 10pt; }
+    .box { border: 1px solid #cbd5e1; background: #f8fafc; padding: 8pt 10pt; margin: 8pt 0; }
+    .box-teal { border: 1px solid #99f6e4; background: #f0fdfa; padding: 8pt 10pt; margin: 8pt 0; }
+    .box-warn { border: 1px solid #fecdd3; background: #fff1f2; padding: 8pt 10pt; margin: 8pt 0; color: #9f1239; }
+    .box-indigo { border: 1px solid #c7d2fe; background: #eef2ff; padding: 8pt 10pt; margin: 8pt 0; }
+    table.keys { width: 100%; border-collapse: collapse; margin-top: 6pt; }
+    table.keys th { background: #f1f5f9; border: 1px solid #cbd5e1; padding: 5pt 7pt; text-align: left; font-size: 9.5pt; }
+    table.keys td { border: 1px solid #cbd5e1; padding: 5pt 7pt; font-size: 9.5pt; vertical-align: top; }
+    .chart-wrap { text-align: center; margin: 10pt 0; }
+    .footer { margin-top: 16pt; padding-top: 6pt; border-top: 1px solid #cbd5e1; font-size: 8.5pt; color: #64748b; }
+  </style>
+</head>
+<body>
+  <div class="Section1">
+    <div class="brand">Лаборатория нейронаук · Центр ментального здоровья сети клиник «Семейный доктор»</div>
+    ${bodyHtml}
+    <div class="footer">
+      Протокол сформирован на платформе «Лаборатория нейронаук» (создано клиническим психологом Калмыковым Дмитрием Алексеевичем).
+      Результаты основаны на валидированных психометрических ключах и не заменяют очную диагностику врача-психиатра или клинического психолога.
+    </div>
+  </div>
+</body>
+</html>`;
+
+  const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 300);
+  showToast('Протокол сохранён в Word (.doc)');
+}
+
+async function exportSingleProtocolToWord(rec) {
+  const r = rec.result;
+  const sexLabel = rec.profile.sex === 'female' ? 'Женский' : (rec.profile.sex === 'male' ? 'Мужской' : 'Общая норма');
+  const ageText = rec.profile.age > 0 ? (rec.profile.age + ' лет (' + getAgeGroupLabel(rec.profile.age) + ')') : 'не указан';
+
+  let chartHtml = '';
+  const canvas = document.getElementById('resultChartCanvas');
+  if (canvas) {
+    try {
+      const imgData = canvas.toDataURL('image/png', 1.0);
+      chartHtml = `<h2>Визуальный профиль методики</h2><div class="chart-wrap"><img src="${imgData}" width="540" /></div>`;
+    } catch (e) {}
+  }
+
+  const traitsHtml = r.leadingTraits
+    ? `<div class="box-teal"><p><strong>${escapeXml(r.leadingTraits.title || 'Ведущие личностные черты')}:</strong></p><p style="font-size:9.5pt;color:#475569;">${escapeXml(r.leadingTraits.basis)}</p><p><strong>${escapeXml(r.leadingTraits.traits)}</strong></p></div>`
+    : '';
+
+  const safetyHtml = r.safetyFlag
+    ? `<div class="box-warn"><strong>ВНИМАНИЕ (МАРКЕР БЕЗОПАСНОСТИ):</strong> ${escapeXml(r.safetyMessage)}</div>`
+    : '';
+
+  const pd = getProvisionalDiagnosis(rec);
+  let pdHtml = '';
+  if (pd) {
+    pdHtml = pd.isNormal
+      ? `<div class="box"><p><strong>Диагностический ориентир:</strong> ${escapeXml(pd.headline)}. ${escapeXml(pd.detail)}</p></div>`
+      : `<div class="box-indigo">
+          <p><strong>Предположительный диагноз / рубрики для очной проверки:</strong> ${escapeXml(pd.headline)}</p>
+          <p><strong>МКБ-10:</strong> ${escapeXml(pd.icd10)}</p>
+          <p><strong>МКБ-11 (ВОЗ):</strong> ${escapeXml(pd.icd11)}</p>
+          <p><strong>DSM-5 / DSM-5-TR:</strong> ${escapeXml(pd.dsm5)}</p>
+          <p style="font-size:9.5pt;"><strong>Дифференциальный акцент:</strong> ${escapeXml(pd.diffNote)}</p>
+        </div>`;
+  }
+
+  const extraHtml = (r.extraNotes && r.extraNotes.length)
+    ? r.extraNotes.map(n => `<p style="font-size:9.5pt;color:#475569;">• ${escapeXml(n)}</p>`).join('')
+    : '';
+
+  const rowsHtml = (r.keyBreakdown || []).map(k => `
+    <tr>
+      <td><strong>${escapeXml(k.label)}</strong></td>
+      <td>${escapeXml(k.value)}</td>
+      <td>${escapeXml(k.note)}</td>
+    </tr>`).join('');
+
+  const bodyHtml = `
+    <h1>Протокол обследования: ${escapeXml(rec.testCode)} — ${escapeXml(rec.testTitle)}</h1>
+    <table class="meta">
+      <tr>
+        <td><strong>Пациент:</strong> ${escapeXml(rec.profile.name || 'не указан')}</td>
+        <td><strong>Дата:</strong> ${escapeXml(rec.timestamp)}</td>
+      </tr>
+      <tr>
+        <td><strong>Возраст:</strong> ${escapeXml(ageText)}</td>
+        <td><strong>Пол:</strong> ${escapeXml(sexLabel)}</td>
+      </tr>
+    </table>
+    <div class="box">
+      <p><strong>Итоговый показатель:</strong> ${escapeXml(r.primaryValue)} — <strong>${escapeXml(r.level)}</strong></p>
+      <p><strong>Интерпретация:</strong> ${escapeXml(r.summary)}</p>
+      <p><strong>Клинические рекомендации:</strong> ${escapeXml(r.recommendation)}</p>
+      <p style="font-size:9.5pt;color:#475569;"><strong>Возрастная норма:</strong> ${escapeXml(r.ageNote)}</p>
+      ${extraHtml}
+    </div>
+    ${safetyHtml}
+    ${traitsHtml}
+    ${pdHtml}
+    ${chartHtml}
+    <h2>Расшифровка по ключам методики</h2>
+    <table class="keys">
+      <thead><tr><th>Шкала / Фактор</th><th>Результат</th><th>Нормативный ориентир</th></tr></thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>`;
+
+  const safeCode = (rec.testCode || 'protocol').replace(/[^a-zA-Zа-яА-Я0-9_-]+/g, '_');
+  const safeName = (rec.profile && rec.profile.name) ? ('_' + rec.profile.name.trim().replace(/[^a-zA-Zа-яА-Я0-9_-]+/g, '_')) : '';
+  downloadWordDoc('Протокол ' + rec.testCode, bodyHtml, 'protokol_' + safeCode + safeName + '.doc');
+}
+
+async function exportHistoryToWord() {
+  const activeList = getFilteredHistory();
+  if (!activeList.length) {
+    showToast('Нет протоколов для сохранения', 'error');
     return;
   }
-  showToast('Формирование PDF-документа…');
+  const pTitle = state.selectedPatientKey === '__current__' ? 'Текущий приём' : getPatientDisplayName(state.selectedPatientKey);
+  const latestByTest = {};
+  activeList.forEach(rec => { if (!latestByTest[rec.testId]) latestByTest[rec.testId] = rec; });
 
-  const clone = el.cloneNode(true);
-  clone.querySelectorAll('.no-print, button').forEach(b => {
-    if (!b.classList.contains('keep-in-pdf')) b.remove();
-  });
+  const links = evaluateClinicalLinks(latestByTest);
+  const linksHtml = links.length
+    ? `<h2>Выявленные клинические связки (${links.length})</h2>` + links.map(l => `
+        <div class="${l.severity === 'rose' ? 'box-warn' : 'box-indigo'}">
+          <p><strong>${escapeXml(l.title)}</strong></p>
+          <p>${escapeXml(l.text)}</p>
+        </div>`).join('')
+    : '';
 
-  // Remove horizontal scroll / min-width / fixed height clipping on cloned containers
-  clone.querySelectorAll('.overflow-x-auto, .overflow-hidden').forEach(node => {
-    node.style.overflow = 'visible';
-  });
-  clone.querySelectorAll('.h-72, .h-64').forEach(node => {
-    node.style.height = 'auto';
-    node.style.minHeight = '0';
-  });
-
-  // Convert Chart.js canvases to properly scaled, non-clipped PNG images
-  const origCanvases = el.querySelectorAll('canvas');
-  const cloneCanvases = clone.querySelectorAll('canvas');
-  origCanvases.forEach((c, idx) => {
-    if (cloneCanvases[idx]) {
-      try {
-        const img = document.createElement('img');
-        img.src = c.toDataURL('image/png', 1.0);
-        img.style.width = '100%';
-        img.style.maxWidth = '640px';
-        img.style.height = 'auto';
-        img.style.display = 'block';
-        img.style.margin = '0 auto';
-        cloneCanvases[idx].parentNode.replaceChild(img, cloneCanvases[idx]);
-      } catch (e) {}
-    }
-  });
-
-  // Convert Mind Map SVG to crisp PNG image so it never clips or loses fonts/gradients
-  const origSvg = el.querySelector('#symptomMindMapSvg');
-  const cloneSvg = clone.querySelector('#symptomMindMapSvg');
-  if (origSvg && cloneSvg) {
-    const pngUrl = await svgToPngDataUrl(origSvg, 1880, 1120);
-    if (pngUrl) {
-      const img = document.createElement('img');
-      img.src = pngUrl;
-      img.style.width = '100%';
-      img.style.maxWidth = '660px';
-      img.style.height = 'auto';
-      img.style.display = 'block';
-      img.style.margin = '0 auto';
-      cloneSvg.parentNode.replaceChild(img, cloneSvg);
-    }
+  let mindMapHtml = '';
+  const svgEl = document.getElementById('symptomMindMapSvg');
+  if (svgEl) {
+    const pngUrl = await svgToPngDataUrl(svgEl, 1400, 860);
+    if (pngUrl) mindMapHtml = `<h2>Ментальная карта симптомов и связей</h2><div class="chart-wrap"><img src="${pngUrl}" width="580" /></div>`;
   }
 
-  // Force single-column clean vertical flow for A4 width (680px fits 190mm A4 cleanly with zero right-edge crop)
-  clone.querySelectorAll('.grid').forEach(g => {
-    if (g.className.includes('lg:grid-cols-5')) {
-      g.style.display = 'block';
-      Array.from(g.children).forEach(ch => { ch.style.marginBottom = '14px'; ch.style.breakInside = 'avoid'; });
-    }
-  });
-  clone.querySelectorAll('tr, .rounded-2xl, .rounded-xl').forEach(block => {
-    block.style.breakInside = 'avoid';
-    block.style.pageBreakInside = 'avoid';
-  });
-
-  const host = document.createElement('div');
-  host.style.position = 'fixed';
-  host.style.left = '-10000px';
-  host.style.top = '0';
-  host.style.width = '700px';
-  host.style.padding = '10px';
-  host.style.background = '#ffffff';
-  host.style.color = '#0f172a';
-  host.style.boxSizing = 'border-box';
-  host.appendChild(clone);
-  document.body.appendChild(host);
-
-  const opt = {
-    margin: [10, 10, 10, 10],
-    filename: filename,
-    image: { type: 'jpeg', quality: 0.96 },
-    html2canvas: {
-      scale: 2,
-      useCORS: true,
-      backgroundColor: '#ffffff',
-      width: 700,
-      windowWidth: 700,
-      scrollX: 0,
-      scrollY: 0
-    },
-    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-    pagebreak: { mode: ['css', 'legacy'] }
-  };
-
-  try {
-    await window.html2pdf().set(opt).from(host).save();
-    showToast('PDF-протокол сохранён');
-  } catch (err) {
-    showToast('Переход к системному сохранению PDF…');
-    window.print();
-  } finally {
-    host.remove();
+  let sumChartHtml = '';
+  const sumCanvas = document.getElementById('summaryChartCanvas');
+  if (sumCanvas) {
+    try {
+      const imgData = sumCanvas.toDataURL('image/png', 1.0);
+      sumChartHtml = `<h2>Сводный профиль по методикам</h2><div class="chart-wrap"><img src="${imgData}" width="540" /></div>`;
+    } catch (e) {}
   }
+
+  const rowsHtml = activeList.map((rec, idx) => {
+    const pd = getProvisionalDiagnosis(rec);
+    const pdTxt = (pd && !pd.isNormal) ? ('МКБ-10: ' + pd.icd10 + '; МКБ-11: ' + pd.icd11 + '; DSM-5: ' + pd.dsm5) : 'В пределах нормы';
+    const traitsTxt = rec.result.leadingTraits ? (' | Черты: ' + rec.result.leadingTraits.traits) : '';
+    return `
+      <tr>
+        <td>${idx + 1}</td>
+        <td><strong>${escapeXml(rec.testCode)}</strong><br/><span style="font-size:8.5pt;color:#64748b;">${escapeXml(rec.timestamp)}</span></td>
+        <td><strong>${escapeXml(rec.result.primaryValue)}</strong><br/>${escapeXml(rec.result.level)}</td>
+        <td>${escapeXml(pdTxt + traitsTxt)}</td>
+      </tr>`;
+  }).join('');
+
+  const bodyHtml = `
+    <h1>Сводный клинический протокол: ${escapeXml(pTitle)}</h1>
+    <p><strong>Количество проведённых методик:</strong> ${activeList.length} · <strong>Дата формирования:</strong> ${new Date().toLocaleDateString('ru-RU')}</p>
+    ${linksHtml}
+    ${mindMapHtml}
+    ${sumChartHtml}
+    <h2>Перечень пройденных методик</h2>
+    <table class="keys">
+      <thead><tr><th>№</th><th>Методика и дата</th><th>Результат</th><th>Ориентиры (МКБ-10/11, DSM-5) и черты</th></tr></thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>`;
+
+  const safeP = pTitle.replace(/[^a-zA-Zа-яА-Я0-9_-]+/g, '_');
+  downloadWordDoc('Сводный протокол ' + pTitle, bodyHtml, 'svodny_protokol_' + safeP + '.doc');
 }
 
 function renderResultView() {
@@ -6548,7 +6633,7 @@ function renderResultView() {
           </button>
           <button type="button" id="downloadPdfBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white flex items-center gap-1.5 transition-colors">
             <i data-lucide="file-down" class="w-4 h-4"></i>
-            <span>Скачать PDF</span>
+            <span>Скачать Word</span>
           </button>
           <button type="button" id="printReportBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 hover:border-teal-500 text-slate-700 flex items-center gap-1.5 transition-colors">
             <i data-lucide="printer" class="w-4 h-4"></i>
@@ -6646,11 +6731,7 @@ function bindResultEvents() {
   document.getElementById('retakeTestBtn').addEventListener('click', () => startTest(rec.testId));
   document.getElementById('printReportBtn').addEventListener('click', () => window.print());
   const pdfBtn = document.getElementById('downloadPdfBtn');
-  if (pdfBtn) pdfBtn.addEventListener('click', () => {
-    const safeCode = (rec.testCode || 'protocol').replace(/[^a-zA-Zа-яА-Я0-9_-]+/g, '_');
-    const safeName = (rec.profile && rec.profile.name) ? ('_' + rec.profile.name.trim().replace(/[^a-zA-Zа-яА-Я0-9_-]+/g, '_')) : '';
-    exportElementToPdf('protocolPdfTarget', 'protokol_' + safeCode + safeName + '.pdf');
-  });
+  if (pdfBtn) pdfBtn.addEventListener('click', () => exportSingleProtocolToWord(rec));
   const saveSingleBtn = document.getElementById('saveSingleProtocolBtn');
   if (saveSingleBtn) saveSingleBtn.addEventListener('click', () => openSavePatientModal(rec));
   const openClsBtn = document.getElementById('openClassifierFromResultBtn');
@@ -7246,7 +7327,7 @@ function renderHistoryView() {
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" id="saveProtocolModalBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white shadow-xs transition-colors">Сохранить протокол</button>
-          <button type="button" id="downloadHistoryPdfBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition-colors">Скачать PDF</button>
+          <button type="button" id="downloadHistoryPdfBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition-colors">Скачать Word</button>
           <button type="button" id="exportAllTextBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 hover:border-teal-500 text-slate-700 transition-colors">Копировать сводку</button>
           <button type="button" id="clearHistoryBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-colors">${state.selectedPatientKey === '__current__' ? 'Очистить всё (новый пациент)' : 'Удалить карточку пациента'}</button>
         </div>
@@ -7349,10 +7430,7 @@ function bindHistoryEvents() {
   }
   const histPdfBtn = document.getElementById('downloadHistoryPdfBtn');
   if (histPdfBtn) {
-    histPdfBtn.addEventListener('click', () => {
-      const pName = state.selectedPatientKey === '__current__' ? 'tekushiy_priem' : getPatientDisplayName(state.selectedPatientKey).replace(/[^a-zA-Zа-яА-Я0-9_-]+/g, '_');
-      exportElementToPdf('historyPdfTarget', 'svodny_protokol_' + pName + '.pdf');
-    });
+    histPdfBtn.addEventListener('click', () => exportHistoryToWord());
   }
 
   document.getElementById('exportAllTextBtn').addEventListener('click', () => {
