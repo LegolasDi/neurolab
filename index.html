@@ -5618,14 +5618,24 @@ function bindSchulteEvents(test) {
     document.querySelectorAll('[data-schulte-num]').forEach(btn => {
       btn.addEventListener('click', () => {
         const clicked = Number(btn.getAttribute('data-schulte-num'));
-        if (clicked !== s.nextNum) {
+        if (clicked === s.nextNum) {
+          s.nextNum++;
+        } else if (clicked > s.nextNum) {
+          // Пропущена цифра: фиксируем ошибку, но синхронизируемся с нажатой цифрой (следующая цель = clicked + 1)
+          s.errors++;
+          const errEl = document.getElementById('schulteErrCount');
+          if (errEl) errEl.textContent = s.errors;
+          btn.classList.add('bg-rose-100', 'border-rose-500');
+          setTimeout(() => btn.classList.remove('bg-rose-100', 'border-rose-500'), 260);
+          s.nextNum = clicked + 1;
+        } else {
+          // Повторное нажатие уже пройденной цифры: фиксируем ошибку, текущая цель сохраняется
           s.errors++;
           const errEl = document.getElementById('schulteErrCount');
           if (errEl) errEl.textContent = s.errors;
           btn.classList.add('bg-rose-100', 'border-rose-500');
           setTimeout(() => btn.classList.remove('bg-rose-100', 'border-rose-500'), 260);
         }
-        s.nextNum++;
         const targetEl = document.getElementById('schulteTargetNum');
         if (targetEl && s.nextNum <= 25) targetEl.textContent = s.nextNum;
 
@@ -6360,7 +6370,32 @@ function completeActiveTest(test) {
 
 // -------------------- VIEW 3: РЕЗУЛЬТАТ И КЛИНИЧЕСКИЙ ПРОТОКОЛ --------------------
 
-function exportElementToPdf(elementId, filename) {
+async function svgToPngDataUrl(svgEl, outW, outH) {
+  return new Promise((resolve) => {
+    try {
+      const serializer = new XMLSerializer();
+      const svgStr = serializer.serializeToString(svgEl);
+      const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = outW;
+        canvas.height = outH;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, outW, outH);
+        ctx.drawImage(img, 0, 0, outW, outH);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL('image/png', 1.0));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+      img.src = url;
+    } catch (e) { resolve(null); }
+  });
+}
+
+async function exportElementToPdf(elementId, filename) {
   const el = document.getElementById(elementId);
   if (!el) return;
   if (typeof window.html2pdf !== 'function') {
@@ -6369,11 +6404,22 @@ function exportElementToPdf(elementId, filename) {
     return;
   }
   showToast('Формирование PDF-документа…');
-  // Clone element and convert canvases to dataURL images for crisp PDF rendering
+
   const clone = el.cloneNode(true);
   clone.querySelectorAll('.no-print, button').forEach(b => {
     if (!b.classList.contains('keep-in-pdf')) b.remove();
   });
+
+  // Remove horizontal scroll / min-width / fixed height clipping on cloned containers
+  clone.querySelectorAll('.overflow-x-auto, .overflow-hidden').forEach(node => {
+    node.style.overflow = 'visible';
+  });
+  clone.querySelectorAll('.h-72, .h-64').forEach(node => {
+    node.style.height = 'auto';
+    node.style.minHeight = '0';
+  });
+
+  // Convert Chart.js canvases to properly scaled, non-clipped PNG images
   const origCanvases = el.querySelectorAll('canvas');
   const cloneCanvases = clone.querySelectorAll('canvas');
   origCanvases.forEach((c, idx) => {
@@ -6382,30 +6428,82 @@ function exportElementToPdf(elementId, filename) {
         const img = document.createElement('img');
         img.src = c.toDataURL('image/png', 1.0);
         img.style.width = '100%';
+        img.style.maxWidth = '640px';
         img.style.height = 'auto';
+        img.style.display = 'block';
+        img.style.margin = '0 auto';
         cloneCanvases[idx].parentNode.replaceChild(img, cloneCanvases[idx]);
       } catch (e) {}
     }
   });
 
-  const wrapper = document.createElement('div');
-  wrapper.style.padding = '12px';
-  wrapper.style.background = '#ffffff';
-  wrapper.style.color = '#0f172a';
-  wrapper.style.width = '780px';
-  wrapper.appendChild(clone);
+  // Convert Mind Map SVG to crisp PNG image so it never clips or loses fonts/gradients
+  const origSvg = el.querySelector('#symptomMindMapSvg');
+  const cloneSvg = clone.querySelector('#symptomMindMapSvg');
+  if (origSvg && cloneSvg) {
+    const pngUrl = await svgToPngDataUrl(origSvg, 1880, 1120);
+    if (pngUrl) {
+      const img = document.createElement('img');
+      img.src = pngUrl;
+      img.style.width = '100%';
+      img.style.maxWidth = '660px';
+      img.style.height = 'auto';
+      img.style.display = 'block';
+      img.style.margin = '0 auto';
+      cloneSvg.parentNode.replaceChild(img, cloneSvg);
+    }
+  }
+
+  // Force single-column clean vertical flow for A4 width (680px fits 190mm A4 cleanly with zero right-edge crop)
+  clone.querySelectorAll('.grid').forEach(g => {
+    if (g.className.includes('lg:grid-cols-5')) {
+      g.style.display = 'block';
+      Array.from(g.children).forEach(ch => { ch.style.marginBottom = '14px'; ch.style.breakInside = 'avoid'; });
+    }
+  });
+  clone.querySelectorAll('tr, .rounded-2xl, .rounded-xl').forEach(block => {
+    block.style.breakInside = 'avoid';
+    block.style.pageBreakInside = 'avoid';
+  });
+
+  const host = document.createElement('div');
+  host.style.position = 'fixed';
+  host.style.left = '-10000px';
+  host.style.top = '0';
+  host.style.width = '700px';
+  host.style.padding = '10px';
+  host.style.background = '#ffffff';
+  host.style.color = '#0f172a';
+  host.style.boxSizing = 'border-box';
+  host.appendChild(clone);
+  document.body.appendChild(host);
 
   const opt = {
-    margin: [8, 8, 8, 8],
+    margin: [10, 10, 10, 10],
     filename: filename,
     image: { type: 'jpeg', quality: 0.96 },
-    html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+    html2canvas: {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: '#ffffff',
+      width: 700,
+      windowWidth: 700,
+      scrollX: 0,
+      scrollY: 0
+    },
     jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-    pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+    pagebreak: { mode: ['css', 'legacy'] }
   };
-  window.html2pdf().set(opt).from(wrapper).save()
-    .then(() => showToast('PDF-протокол сохранён'))
-    .catch(() => { showToast('Переход к системному сохранению PDF…'); window.print(); });
+
+  try {
+    await window.html2pdf().set(opt).from(host).save();
+    showToast('PDF-протокол сохранён');
+  } catch (err) {
+    showToast('Переход к системному сохранению PDF…');
+    window.print();
+  } finally {
+    host.remove();
+  }
 }
 
 function renderResultView() {
@@ -6825,21 +6923,20 @@ function renderSymptomMindMapBlock(latestMap) {
     : allRecs;
 
   const domainMeta = {
-    affective:   { label: 'Эмоции и аффект', color: '#0f766e' },
-    personality: { label: 'Личность', color: '#4f46e5' },
-    neurodev:    { label: 'Нейроразвитие', color: '#7c3aed' },
-    somatic:     { label: 'Психосоматика и РПП', color: '#d97706' },
-    cognition:   { label: 'Когниции и внимание', color: '#0284c7' }
+    affective:   { label: 'Эмоции и аффект', color: '#0d9488', bg: '#f0fdfa' },
+    personality: { label: 'Личность', color: '#4f46e5', bg: '#eef2ff' },
+    neurodev:    { label: 'Нейроразвитие', color: '#7c3aed', bg: '#f5f3ff' },
+    somatic:     { label: 'Психосоматика и РПП', color: '#d97706', bg: '#fffbeb' },
+    cognition:   { label: 'Когниции и внимание', color: '#0284c7', bg: '#f0f9ff' }
   };
 
-  const sevFill = {
-    emerald: { fill: '#ecfdf5', stroke: '#059669', text: '#065f46', dot: '#10b981' },
-    amber:   { fill: '#fffbeb', stroke: '#d97706', text: '#92400e', dot: '#f59e0b' },
-    orange:  { fill: '#fff7ed', stroke: '#ea580c', text: '#9a3412', dot: '#f97316' },
-    rose:    { fill: '#fff1f2', stroke: '#e11d48', text: '#9f1239', dot: '#e11d48' }
+  const sevStyle = {
+    emerald: { accent: '#10b981', pillBg: '#ecfdf5', pillTxt: '#047857', border: '#a7f3d0' },
+    amber:   { accent: '#f59e0b', pillBg: '#fffbeb', pillTxt: '#b45309', border: '#fde68a' },
+    orange:  { accent: '#f97316', pillBg: '#fff7ed', pillTxt: '#c2410c', border: '#fed7aa' },
+    rose:    { accent: '#e11d48', pillBg: '#fff1f2', pillTxt: '#be123c', border: '#fecdd3' }
   };
 
-  // Group filtered records by domain
   const byDom = {};
   filteredRecs.forEach(rec => {
     const t = TESTS.find(x => x.id === rec.testId);
@@ -6849,7 +6946,7 @@ function renderSymptomMindMapBlock(latestMap) {
   });
   const activeDoms = Object.keys(byDom);
 
-  const W = 940, H = 560, cx = 470, cy = 280;
+  const W = 980, H = 600, cx = 490, cy = 300;
   let svgContent = '';
 
   if (filteredRecs.length === 0) {
@@ -6858,16 +6955,15 @@ function renderSymptomMindMapBlock(latestMap) {
         По фильтру «Только выраженные» симптомов выше нормы не обнаружено — все пройденные методики в пределах нормы.
       </div>`;
   } else {
-    const domRadius = 132;
-    const nodeRadius = 248;
-    const nodeCoords = {}; // testId -> {x, y, rec}
+    const domRadius = 142;
+    const nodeRadius = 272;
+    const nodeCoords = {};
 
     let branchEdges = '';
     let domNodes = '';
     let testNodes = '';
     let linkArcs = '';
 
-    // Distribute domains evenly around circle
     const totalNodes = filteredRecs.length;
     let angleCursor = -Math.PI / 2;
 
@@ -6877,52 +6973,54 @@ function renderSymptomMindMapBlock(latestMap) {
       const domAngle = angleCursor + sectorSpan / 2;
       const dx = cx + Math.cos(domAngle) * domRadius;
       const dy = cy + Math.sin(domAngle) * domRadius;
-      const dm = domainMeta[domKey] || { label: domKey, color: '#0f766e' };
+      const dm = domainMeta[domKey] || { label: domKey, color: '#0d9488', bg: '#f0fdfa' };
 
-      // Edge center -> domain
-      branchEdges += `<line x1="${cx}" y1="${cy}" x2="${dx.toFixed(1)}" y2="${dy.toFixed(1)}" stroke="#cbd5e1" stroke-width="2.2" />`;
+      // Smooth radial spine from center hub to domain badge
+      const c1x = cx + Math.cos(domAngle) * (domRadius * 0.45);
+      const c1y = cy + Math.sin(domAngle) * (domRadius * 0.45);
+      branchEdges += `<path d="M ${cx} ${cy} Q ${c1x.toFixed(1)} ${c1y.toFixed(1)} ${dx.toFixed(1)} ${dy.toFixed(1)}" fill="none" stroke="${dm.color}" stroke-opacity="0.35" stroke-width="2.6" stroke-linecap="round" />`;
 
-      // Place each test node along its sector
       items.forEach((entry, idx) => {
         const subAngle = angleCursor + ((idx + 0.5) / items.length) * sectorSpan;
-        // Slight radial stagger if many nodes to prevent label collision
-        const r = nodeRadius + (items.length >= 4 && idx % 2 === 1 ? 26 : 0);
-        const nx = Math.max(92, Math.min(W - 92, cx + Math.cos(subAngle) * r));
-        const ny = Math.max(46, Math.min(H - 46, cy + Math.sin(subAngle) * (r * 0.86)));
+        const stagger = items.length >= 4 && idx % 2 === 1 ? 24 : 0;
+        const r = nodeRadius + stagger;
+        const nx = Math.max(102, Math.min(W - 102, cx + Math.cos(subAngle) * r));
+        const ny = Math.max(46, Math.min(H - 46, cy + Math.sin(subAngle) * (r * 0.85)));
         nodeCoords[entry.rec.testId] = { x: nx, y: ny, rec: entry.rec };
 
-        const sev = sevFill[entry.rec.result.severityColor] || sevFill.emerald;
-        const pct = Number(entry.rec.result.normalizedPct ?? 40);
-        const boxW = 148, boxH = 44;
+        const sev = sevStyle[entry.rec.result.severityColor] || sevStyle.emerald;
+        const pct = Number(entry.rec.result.normalizedPct ?? 35);
+        const boxW = 166, boxH = 48;
 
-        // Smooth quadratic curve domain -> test node
-        const qx = (dx + nx) / 2;
-        const qy = (dy + ny) / 2;
-        branchEdges += `<path d="M ${dx.toFixed(1)} ${dy.toFixed(1)} Q ${qx.toFixed(1)} ${qy.toFixed(1)} ${nx.toFixed(1)} ${ny.toFixed(1)}" fill="none" stroke="${sev.stroke}" stroke-opacity="0.45" stroke-width="${pct >= 60 ? 2.5 : 1.6}" />`;
+        // Elegant S-curve Bezier from domain pill to test card
+        const midX = (dx + nx) / 2;
+        branchEdges += `<path d="M ${dx.toFixed(1)} ${dy.toFixed(1)} C ${midX.toFixed(1)} ${dy.toFixed(1)}, ${midX.toFixed(1)} ${ny.toFixed(1)}, ${nx.toFixed(1)} ${ny.toFixed(1)}" fill="none" stroke="${sev.accent}" stroke-opacity="0.48" stroke-width="${pct >= 60 ? 2.4 : 1.7}" stroke-linecap="round" />`;
 
-        const codeLabel = entry.rec.testCode.length > 18 ? entry.rec.testCode.slice(0, 17) + '…' : entry.rec.testCode;
-        const valLabel = String(entry.rec.result.primaryValue || '').slice(0, 20);
+        const codeLabel = entry.rec.testCode.length > 17 ? entry.rec.testCode.slice(0, 16) + '…' : entry.rec.testCode;
+        const valLabel = String(entry.rec.result.primaryValue || '').slice(0, 21);
+
         testNodes += `
-          <g class="mindmap-node cursor-pointer" data-mindmap-rec="${entry.rec.id}" transform="translate(${(nx - boxW / 2).toFixed(1)}, ${(ny - boxH / 2).toFixed(1)})">
-            <rect width="${boxW}" height="${boxH}" rx="12" fill="${sev.fill}" stroke="${sev.stroke}" stroke-width="${entry.rec.result.safetyFlag ? 2.6 : 1.8}" />
-            <circle cx="14" cy="15" r="4.5" fill="${sev.dot}" />
-            <text x="24" y="18" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="${sev.text}">${escapeXml(codeLabel)}</text>
-            <text x="14" y="34" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#475569">${escapeXml(valLabel)}</text>
+          <g class="mindmap-node cursor-pointer" data-mindmap-rec="${entry.rec.id}" transform="translate(${(nx - boxW / 2).toFixed(1)}, ${(ny - boxH / 2).toFixed(1)})" filter="url(#mmCardShadow)">
+            <rect width="${boxW}" height="${boxH}" rx="12" fill="#ffffff" stroke="${sev.border}" stroke-width="${entry.rec.result.safetyFlag ? 2.2 : 1.4}" />
+            <rect x="0" y="0" width="6" height="${boxH}" rx="3" fill="${sev.accent}" />
+            <text x="15" y="19" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">${escapeXml(codeLabel)}</text>
+            <text x="15" y="36" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#64748b">${escapeXml(valLabel)}</text>
+            <circle cx="${boxW - 14}" cy="15" r="4.5" fill="${sev.accent}" />
           </g>`;
       });
 
-      // Domain pill
-      const dW = 128, dH = 28;
+      // Styled domain badge
+      const dW = 138, dH = 30;
       domNodes += `
-        <g transform="translate(${(dx - dW / 2).toFixed(1)}, ${(dy - dH / 2).toFixed(1)})">
-          <rect width="${dW}" height="${dH}" rx="14" fill="#ffffff" stroke="${dm.color}" stroke-width="1.8" />
-          <text x="${dW / 2}" y="18" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="700" fill="${dm.color}">${escapeXml(dm.label)}</text>
+        <g transform="translate(${(dx - dW / 2).toFixed(1)}, ${(dy - dH / 2).toFixed(1)})" filter="url(#mmSoftShadow)">
+          <rect width="${dW}" height="${dH}" rx="15" fill="${dm.bg}" stroke="${dm.color}" stroke-width="1.6" />
+          <text x="${dW / 2}" y="19" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="700" fill="${dm.color}">${escapeXml(dm.label)}</text>
         </g>`;
 
       angleCursor += sectorSpan;
     });
 
-    // Clinical cross-link arcs between visible nodes
+    // Clinical cross-link arcs
     const links = evaluateClinicalLinks(latestMap);
     const drawnPairs = new Set();
     links.forEach(l => {
@@ -6933,42 +7031,61 @@ function renderSymptomMindMapBlock(latestMap) {
         if (drawnPairs.has(pairKey)) return;
         drawnPairs.add(pairKey);
         const A = nodeCoords[aId], B = nodeCoords[bId];
-        const mx = (A.x + B.x) / 2;
-        const my = (A.y + B.y) / 2;
-        // Pull control point slightly away from center for readable arc
+        const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
         const vx = mx - cx, vy = my - cy;
         const norm = Math.hypot(vx, vy) || 1;
-        const cpx = mx + (vx / norm) * 34;
-        const cpy = my + (vy / norm) * 34;
+        const cpx = mx + (vx / norm) * 42;
+        const cpy = my + (vy / norm) * 42;
         const arcColor = l.severity === 'rose' ? '#e11d48' : (l.severity === 'orange' ? '#ea580c' : '#d97706');
         const tag = shortLinkTag(l.title);
         const lx = 0.25 * A.x + 0.5 * cpx + 0.25 * B.x;
         const ly = 0.25 * A.y + 0.5 * cpy + 0.25 * B.y;
-        const tw = tag.length * 6.2 + 16;
+        const tw = tag.length * 6.3 + 18;
 
         linkArcs += `
           <path d="M ${A.x.toFixed(1)} ${A.y.toFixed(1)} Q ${cpx.toFixed(1)} ${cpy.toFixed(1)} ${B.x.toFixed(1)} ${B.y.toFixed(1)}"
-            fill="none" stroke="${arcColor}" stroke-width="2.2" stroke-dasharray="6 4" opacity="0.85" />
-          <g transform="translate(${(lx - tw / 2).toFixed(1)}, ${(ly - 10).toFixed(1)})">
-            <rect width="${tw.toFixed(1)}" height="20" rx="10" fill="${arcColor}" />
-            <text x="${(tw / 2).toFixed(1)}" y="13.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#ffffff">${escapeXml(tag)}</text>
+            fill="none" stroke="${arcColor}" stroke-width="2.4" stroke-dasharray="6 4" opacity="0.88" />
+          <g transform="translate(${(lx - tw / 2).toFixed(1)}, ${(ly - 11).toFixed(1)})" filter="url(#mmSoftShadow)">
+            <rect width="${tw.toFixed(1)}" height="22" rx="11" fill="${arcColor}" stroke="#ffffff" stroke-width="1.5" />
+            <text x="${(tw / 2).toFixed(1)}" y="14.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#ffffff">${escapeXml(tag)}</text>
           </g>`;
       }
     });
 
     const ageStr = state.profile.age > 0 ? (state.profile.age + ' лет') : 'Возраст не указан';
+    const centerTitle = state.selectedPatientKey === '__current__' ? 'Текущий приём' : getPatientDisplayName(state.selectedPatientKey).slice(0, 15);
     const centerNode = `
-      <g transform="translate(${cx}, ${cy})">
-        <circle r="54" fill="#0f172a" stroke="#0f766e" stroke-width="3.5" />
-        <text y="-8" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#ffffff">${escapeXml(state.selectedPatientKey === '__current__' ? 'Текущий приём' : getPatientDisplayName(state.selectedPatientKey).slice(0, 14))}</text>
+      <g transform="translate(${cx}, ${cy})" filter="url(#mmCardShadow)">
+        <circle r="64" fill="#0d9488" fill-opacity="0.12" />
+        <circle r="55" fill="url(#mmCenterGrad)" stroke="#14b8a6" stroke-width="2.8" />
+        <text y="-10" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-weight="800" fill="#ffffff">${escapeXml(centerTitle)}</text>
         <text y="8" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#5eead4">${escapeXml(ageStr)}</text>
-        <text y="24" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#94a3b8">${filteredRecs.length} метод.</text>
+        <text y="25" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" fill="#cbd5e1">${filteredRecs.length} метод.</text>
       </g>`;
 
     svgContent = `
-      <div class="w-full overflow-x-auto bg-slate-50/70 rounded-xl border border-slate-100 p-2">
+      <div class="w-full overflow-x-auto bg-gradient-to-br from-slate-50 via-white to-teal-50/40 rounded-2xl border border-slate-200/80 p-2">
         <svg id="symptomMindMapSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="w-full min-w-[680px] h-auto block">
-          <rect width="${W}" height="${H}" fill="#f8fafc" rx="12" />
+          <defs>
+            <linearGradient id="mmBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f8fafc" />
+              <stop offset="55%" stop-color="#ffffff" />
+              <stop offset="100%" stop-color="#f0fdfa" />
+            </linearGradient>
+            <linearGradient id="mmCenterGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#0f172a" />
+              <stop offset="100%" stop-color="#134e4a" />
+            </linearGradient>
+            <filter id="mmCardShadow" x="-15%" y="-15%" width="130%" height="140%">
+              <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.09" />
+            </filter>
+            <filter id="mmSoftShadow" x="-15%" y="-15%" width="130%" height="140%">
+              <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.10" />
+            </filter>
+          </defs>
+          <rect width="${W}" height="${H}" fill="url(#mmBgGrad)" rx="16" />
+          <circle cx="${cx}" cy="${cy}" r="142" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 6" />
+          <circle cx="${cx}" cy="${cy}" r="255" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 6" />
           ${branchEdges}
           ${linkArcs}
           ${domNodes}
@@ -6986,9 +7103,9 @@ function renderSymptomMindMapBlock(latestMap) {
             <i data-lucide="network" class="w-4 h-4 text-teal-700"></i>
             <span>Ментальная карта симптомов и клинических связей</span>
           </h2>
-          <p class="text-xs text-slate-500 mt-0.5">Нажмите на любой узел методики, чтобы открыть её протокол. Пунктирные дуги показывают выявленные клинические связки.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Нажмите на любую карточку методики, чтобы открыть протокол. Пунктирные дуги показывают выявленные клинические связки.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2 no-print">
           <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 text-xs font-semibold">
             <button type="button" data-mm-filter="all" class="px-2.5 py-1 rounded-md transition-colors ${state.mindMapFilter === 'all' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'}">Все (${allRecs.length})</button>
             <button type="button" data-mm-filter="elevated" class="px-2.5 py-1 rounded-md transition-colors ${state.mindMapFilter === 'elevated' ? 'bg-white text-rose-700 shadow-xs' : 'text-slate-500 hover:text-slate-800'}">Только выраженные</button>
@@ -7010,7 +7127,6 @@ function renderSymptomMindMapBlock(latestMap) {
       </div>
     </div>`;
 }
-
 
 function getPatientKey(rec) {
   const n = (rec && rec.profile && rec.profile.name) ? rec.profile.name.trim() : '';
