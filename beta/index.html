@@ -7,6 +7,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="NeuroLab Beta" />
   <meta name="theme-color" content="#0f766e" />
+  <link rel="manifest" href="./manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <script src="./install.js?v=1"></script>
   <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%230f766e%22%2F%3E%3Cg%20transform%3D%22translate%2812%2C12%29%20scale%281.66%29%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9.5%202A2.5%202.5%200%200%201%2012%204.5v15a2.5%202.5%200%200%201-4.96.44%202.5%202.5%200%200%201-2.96-3.08%203%203%200%200%201-.34-5.58%202.5%202.5%200%200%201%201.32-4.24%202.5%202.5%200%200%201%201.98-3A2.5%202.5%200%200%201%209.5%202Z%22%2F%3E%3Cpath%20d%3D%22M14.5%202A2.5%202.5%200%200%200%2012%204.5v15a2.5%202.5%200%200%200%204.96.44%202.5%202.5%200%200%200%202.96-3.08%203%203%200%200%200%20.34-5.58%202.5%202.5%200%200%200-1.32-4.24%202.5%202.5%200%200%200-1.98-3A2.5%202.5%200%200%200%2014.5%202Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
   <title>NeuroLab Beta · Тестовая версия</title>
@@ -156,12 +159,40 @@ body{background:#f6f8f7;color:#193630}
 #catList{grid-template-columns:minmax(0,1fr);max-height:52vh}
 }
 </style>
+<style>
+#brandBtn>div:last-child>div+div{display:block;font-size:clamp(15px,1.25vw,16px);font-weight:500;color:#405e58;line-height:1.36;margin-top:5px;letter-spacing:0}
+#mast #brandBtn{min-width:0}
+#mast #brandBtn>div:last-child{overflow-wrap:anywhere}
+#installBar{background:#163b37;color:white;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:6px 14px;font:500 13px/1.4 system-ui,sans-serif}
+#installBar b{color:#fee6a2;font-size:12px;letter-spacing:1px}
+#homeInstall{color:white;border:1px solid #9abdba;background:#24544d;padding:6px 12px;border-radius:9px;font-weight:600}
+#homeInstall:hover{background:#39655e}
+#homeInstall[hidden],#nativeInstall[hidden],#installHelp:not([open]){display:none!important}
+#installHelp{position:fixed;inset:0;margin:auto;z-index:120;width:min(460px,92vw);max-height:85vh;max-height:85dvh;overflow:auto;overscroll-behavior:contain;padding:0;background:white;color:#1b3c36;border-radius:20px;box-shadow:0 12px 64px #092e3555;border:0}
+#installHelp::backdrop{background:#102c3470}
+.helpBody{padding:22px;line-height:1.48;font-size:15px}
+.helpBody h2{font-weight:650;font-size:23px;line-height:40px}
+#closeInstall{float:right;background:#eef5f3;width:40px;height:40px;font-size:23px;border-radius:50%}
+.helpBody p{margin:10px 0;color:#48625d}
+.helpBody summary{cursor:pointer;padding:12px 0;font-weight:600}
+.helpBody details{border-top:1px solid #dae5e0}
+.helpBody details p{margin-top:0}
+#installLink{width:100%;padding:10px;border-radius:9px;border:1px solid #cbdcd8;font-size:16px}
+#nativeInstall,#copyInstall{width:100%;border-radius:10px;background:#0f695c;color:white;padding:12px;margin:10px 0;font-weight:600}
+#installStatus:not(:empty){background:#edf7f3;padding:10px;border-radius:8px;color:#165648}
+@media(max-width:720px){
+ #brandBtn>div:last-child>div+div{font-size:clamp(13px,3.5vw,14px);margin-top:3px}
+ #installBar{justify-content:space-between;gap:4px!important}
+ #installBar span{order:3;width:100%;text-align:center}
+ #homeInstall{font-size:13px;min-height:38px}
+}
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- Header -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
-    <div style="display:flex;align-items:center;justify-content:center;gap:12px;padding:7px 12px;color:#fff;background:#163b37;font:500 13px/1.35 system-ui,sans-serif"><b style="white-space:nowrap;font-size:12px;letter-spacing:1px;color:#fee6a2">NEUROLAB BETA</b><span>Только вымышленные данные · История на время сеанса вкладки</span></div>
+    <div id="installBar"><b>NEUROLAB BETA</b><span>Только вымышленные данные · История на время сеанса вкладки</span><button type="button" id="homeInstall" hidden>На главный экран</button></div>
     <div id="mast" class="max-w-6xl mx-auto px-4 sm:px-6 min-h-[4.25rem] py-2 flex items-center justify-between gap-4">
       <button id="brandBtn" type="button" class="flex items-center gap-3 text-left group focus:outline-none min-w-0">
         <div class="w-10 h-10 rounded-xl bg-teal-700 text-white flex items-center justify-center shadow-sm group-hover:bg-teal-800 transition-colors shrink-0">
@@ -253,10 +284,7 @@ body{background:#f6f8f7;color:#193630}
       </div>
       <div class="shrink-0 text-slate-400">Beta · История действует в пределах вкладки</div>
     </div>
-    <div id="iosInstallHint" class="hidden border-t border-teal-100 bg-teal-50/70 px-4 py-2.5 text-center text-xs text-teal-900 no-print">
-      <span>Установите как приложение на iPhone: нажмите в Safari <strong>«Поделиться»</strong> → <strong>«На экран «Домой»»</strong></span>
-      <button id="dismissIosHintBtn" type="button" class="ml-3 px-2 py-0.5 rounded bg-white/80 border border-teal-200 text-teal-800 font-semibold hover:bg-white">Скрыть</button>
-    </div>
+
     <div class="border-t border-slate-100 py-2.5 text-center text-xs font-medium text-slate-600">
       Создано клиническим психологом Калмыковым Дмитрием Алексеевичем
     </div>
@@ -9381,25 +9409,32 @@ function openConclusionModal() {
   });
 })();
 
-// PWA Service Worker & iOS install hint
-
-(function initIosInstallHint() {
-  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
-  let dismissed=false; try{ dismissed=sessionStorage.getItem('beta_ios_hint_dismissed')==='1' }catch{}
-  const hint = document.getElementById('iosInstallHint');
-  const dismissBtn = document.getElementById('dismissIosHintBtn');
-  if (hint && isIos && !isStandalone && !dismissed && !location.pathname.includes('/beta/')) {
-    hint.classList.remove('hidden');
-  }
-  if (dismissBtn && hint) {
-    dismissBtn.addEventListener('click', () => {
-      hint.classList.add('hidden');
-      try { sessionStorage.setItem('beta_ios_hint_dismissed', '1'); } catch (e) {}
-    });
-  }
-})();
-
 </script>
+<dialog id="installHelp" aria-labelledby="installHeading" class="no-print">
+  <div class="helpBody">
+    <button type="button" id="closeInstall" aria-label="Закрыть">×</button>
+    <h2 id="installHeading">NeuroLab Beta</h2>
+    <p>Открывайте лабораторию с главного экрана. Для работы нужен интернет. История Beta остаётся в текущей вкладке.</p>
+    <p id="installStatus" aria-live="polite"></p>
+    <button type="button" id="nativeInstall" hidden>Установить приложение</button>
+    <details id="help-huawei"><summary>Huawei и HarmonyOS</summary>
+      <p>Откройте эту ссылку непосредственно в браузере планшета. В меню браузера найдите «Добавить на рабочий экран» или похожую команду и подтвердите действие.</p>
+      <p>Если значка нет, проверьте другие экраны и список приложений. В настройках планшета найдите «Ярлыки». Если есть разрешение на создание ярлыков, проверьте его для браузера. Названия зависят от версии системы.</p>
+      <p>На планшете может включаться режим «Версия для ПК». Попробуйте отключить его. Если команды нет, скопируйте ссылку в другой браузер или сохраните в закладках.</p>
+    </details>
+    <details id="help-android"><summary>Android</summary>
+      <p>Откройте ссылку в обычной вкладке Chrome. Нажмите ⋮ и выберите «Добавить на главный экран». Подтвердите «Установить» или «Создать ярлык», если доступно. Ищите приложение также в списке приложений.</p>
+    </details>
+    <details id="help-apple"><summary>iPhone и iPad</summary>
+      <p>В Safari откройте меню «Поделиться», выберите «На экран „Домой“», затем «Добавить». Если доступно, включите «Открывать как веб-приложение».</p>
+    </details>
+    <details id="help-desktop"><summary>Компьютер</summary>
+      <p>В Chrome или Edge проверьте значок установки в адресной строке или пункт установки сайта в меню браузера. Если их нет, добавьте страницу в закладки.</p>
+    </details>
+    <p>Если ссылка открылась внутри мессенджера, скопируйте её и откройте в браузере.</p>
+    <input id="installLink" aria-label="Адрес приложения" readonly>
+    <button type="button" id="copyInstall">Скопировать ссылку</button>
+  </div>
+</dialog>
 </body>
 </html>
