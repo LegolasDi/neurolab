@@ -395,8 +395,8 @@ function labWord(list,title,images=''){
       [['МКБ-10',pd.icd10],['МКБ-11',pd.icd11],['DSM-5',pd.dsm5],['Для уточнения',pd.diffNote]].filter(x=>x[1]).map(([a,b])=>`<p>${a} — ${e(b)}</p>`).join('')+'</div>')
     const fields=[['Показатель',r.primaryValue],['Уровень',r.level],['Интерпретация',r.summary],['Возраст и нормы',r.ageNote],
     [r.leadingTraits?.title||'Профиль',r.leadingTraits?.traits],['Основание',r.leadingTraits?.basis],['Рекомендации',r.recommendation],['Заметка специалиста',rec.doctorNote]]
-    if(rec.testId==='fourth_extra'&&rec.answers?._series==='B'){
-      if(rec.answers._feNote)fields.push(['Наблюдения',rec.answers._feNote])
+    if(rec.testId==='fourth_extra'&&rec.answers&&rec.answers._series!=='B'){
+
       for(const trial of FOURTH_EXTRA_TRIALS){
         const answer=rec.answers[trial.id]
         if(answer)fields.push([trial.title,(trial.cards[answer.choiceIdx]?.label||'нет выбора')+' · '+(answer.timeSec??'—')+' с'])
@@ -577,14 +577,4 @@ function betaBind(t){
    try{t.score(a)}catch(e){showToast(e.message,'error');return}
    completeActiveTest(t)
  }
-}
-function scoreDeck(a){
- const coding=a._feCoding||{}, labels={cat:'Категория',sit:'Ситуация',lat:'Особый признак',circ:'Подробное описание',para:'Неясная логика',res:'Отвлечённое рассуждение',div:'Смена основания',err:'Отказ / нет ответа',alt:'Альтернативное обоснование'}
- const count=FOURTH_EXTRA_TRIALS.filter(t=>labels[coding[t.id]]).length
- const data=Object.keys(labels).map(k=>FOURTH_EXTRA_TRIALS.filter(t=>coding[t.id]===k).length)
- return {primaryValue:count+' / 15',level:count===15?'Разметка завершена':'Ожидает разметки',pendingCoding:count!==15,qualitative:true,severityColor:'slate',normalizedPct:null,
- summary:'Показано число проб, размеченных специалистом. Альтернативное обоснование допустимо. Совпадение с ориентиром само по себе не оценивается.',
- recommendation:'Сопоставьте объяснения и устойчивость выбранного основания. Уточните, знакомы ли участнику предметы и слова.',
- ageNote:'Авторская серия B · без возрастных норм и клинических порогов.',extraNotes:[],chartType:'bar',chartMax:15,chartData:{labels:Object.values(labels),datasets:[{label:'Количество проб',data,backgroundColor:'#0e7569'}]},
- keyBreakdown:FOURTH_EXTRA_TRIALS.map((t,i)=>({label:(i+1)+'. '+t.title,value:t.cards[a[t.id]?.choiceIdx]?.label||'Без выбора',note:labels[coding[t.id]]||'Не размечено'}))}
 }

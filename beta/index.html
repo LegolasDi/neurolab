@@ -294,7 +294,7 @@
     </div>
   </div>
 
-<script src="./integration.js?v=beta27"></script>
+<script src="./integration.js?v=release28"></script>
 <script>
 // ============================================================================
 // 1. НАУЧНЫЕ КАТЕГОРИИ ПСИХОДИАГНОСТИКИ
@@ -1018,443 +1018,7 @@ const LURIA_WORD_SETS = [
   }
 ];
 
-const FOURTH_EXTRA_TRIALS = [
-  {
-    "id": "b1",
-    "title": "Работа с бумагой",
-    "target": 2,
-    "rule": "Три предмета удерживают материалы вместе. Ножницы разделяют материал.",
-    "tip": "Если выбрана прищепка, уточните, какой признак объединяет остальные три предмета.",
-    "cards": [
-      {
-        "label": "Прищепка",
-        "i": 0,
-        "k": 0
-      },
-      {
-        "label": "Зажим",
-        "i": 0,
-        "k": 1
-      },
-      {
-        "label": "Ножницы",
-        "i": 0,
-        "k": 2
-      },
-      {
-        "label": "Скрепка",
-        "i": 0,
-        "k": 3
-      }
-    ]
-  },
-  {
-    "id": "b2",
-    "title": "Источники звука",
-    "target": 3,
-    "rule": "В трёх инструментах звук создают струны, в кларнете — колебания воздушного столба.",
-    "tip": "Возможна группировка по способу извлечения звука.",
-    "cards": [
-      {
-        "label": "Гитара",
-        "i": 1,
-        "k": 0
-      },
-      {
-        "label": "Скрипка",
-        "i": 1,
-        "k": 1
-      },
-      {
-        "label": "Арфа",
-        "i": 1,
-        "k": 2
-      },
-      {
-        "label": "Кларнет",
-        "i": 1,
-        "k": 3
-      }
-    ]
-  },
-  {
-    "id": "b3",
-    "title": "Оптика",
-    "target": 2,
-    "rule": "Три прибора увеличивают изображение. Изображено плоское зеркало.",
-    "tip": "Обсудите различие между увеличением и отражением.",
-    "cards": [
-      {
-        "label": "Лупа",
-        "i": 2,
-        "k": 0
-      },
-      {
-        "label": "Бинокль",
-        "i": 2,
-        "k": 1
-      },
-      {
-        "label": "Зеркало",
-        "i": 2,
-        "k": 2
-      },
-      {
-        "label": "Микроскоп",
-        "i": 2,
-        "k": 3
-      }
-    ]
-  },
-  {
-    "id": "b4",
-    "title": "Отсчёт",
-    "target": 3,
-    "rule": "Три прибора показывают время или длительность, компас — направление.",
-    "tip": "Если выбраны песочные часы, спросите о принципе работы остальных.",
-    "cards": [
-      {
-        "label": "Часы",
-        "i": 3,
-        "k": 0
-      },
-      {
-        "label": "Секундомер",
-        "i": 3,
-        "k": 1
-      },
-      {
-        "label": "Песочные часы",
-        "i": 3,
-        "k": 2
-      },
-      {
-        "label": "Компас",
-        "i": 3,
-        "k": 3
-      }
-    ]
-  },
-  {
-    "id": "b5",
-    "title": "Предметы для письма",
-    "target": 3,
-    "rule": "Три инструмента создают штрихи или рисунок, корректор скрывает ранее нанесённый след.",
-    "tip": "Карандаш отличается и тем, что не требует жидкости.",
-    "cards": [
-      {
-        "label": "Карандаш",
-        "i": 4,
-        "k": 0
-      },
-      {
-        "label": "Кисть",
-        "i": 4,
-        "k": 1
-      },
-      {
-        "label": "Перо",
-        "i": 4,
-        "k": 2
-      },
-      {
-        "label": "Корректор",
-        "i": 4,
-        "k": 3
-      }
-    ]
-  },
-  {
-    "id": "b6",
-    "title": "Передача движения",
-    "target": 3,
-    "rule": "Три детали передают вращение другой детали, ремню или цепи. Основная роль маховика — накопление энергии.",
-    "tip": "Уточните знакомство с терминами. Незнакомый предмет не означает ошибку мышления.",
-    "cards": [
-      {
-        "label": "Шестерня",
-        "i": 5,
-        "k": 0
-      },
-      {
-        "label": "Шкив",
-        "i": 5,
-        "k": 1
-      },
-      {
-        "label": "Звёздочка",
-        "i": 5,
-        "k": 2
-      },
-      {
-        "label": "Маховик",
-        "i": 5,
-        "k": 3
-      }
-    ]
-  },
-  {
-    "id": "b7",
-    "title": "Замкнутость",
-    "target": 1,
-    "rule": "Второй контур разомкнут, остальные замкнуты.",
-    "tip": "Попросите проследить границу.",
-    "cards": [
-      {
-        "label": "Контур А",
-        "i": 6,
-        "k": 0
-      },
-      {
-        "label": "Контур Б",
-        "i": 6,
-        "k": 1
-      },
-      {
-        "label": "Контур В",
-        "i": 6,
-        "k": 2
-      },
-      {
-        "label": "Контур Г",
-        "i": 6,
-        "k": 3
-      }
-    ]
-  },
-  {
-    "id": "b8",
-    "title": "Взаимное положение",
-    "target": 2,
-    "rule": "У трёх пар границы пересекаются в двух точках. У третьей пары одно вложено в другое.",
-    "tip": "Возможны другие признаки формы.",
-    "cards": [
-      {
-        "label": "Пара А",
-        "i": 7,
-        "k": 0
-      },
-      {
-        "label": "Пара Б",
-        "i": 7,
-        "k": 1
-      },
-      {
-        "label": "Пара В",
-        "i": 7,
-        "k": 2
-      },
-      {
-        "label": "Пара Г",
-        "i": 7,
-        "k": 3
-      }
-    ]
-  },
-  {
-    "id": "b9",
-    "title": "Поворот",
-    "target": 0,
-    "rule": "Только в первой паре переход от сплошной метки к контурной идёт против часовой стрелки.",
-    "tip": "Уточните, какую из меток человек выбрал началом.",
-    "cards": [
-      {
-        "label": "Направления А",
-        "i": 8,
-        "k": 0
-      },
-      {
-        "label": "Направления Б",
-        "i": 8,
-        "k": 1
-      },
-      {
-        "label": "Направления В",
-        "i": 8,
-        "k": 2
-      },
-      {
-        "label": "Направления Г",
-        "i": 8,
-        "k": 3
-      }
-    ]
-  },
-  {
-    "id": "b10",
-    "title": "Разбиение",
-    "target": 3,
-    "rule": "В трёх полях закрашенные клетки соприкасаются стороной. В четвёртом — углами.",
-    "tip": "Проверьте, различает ли человек сторону и вершину.",
-    "cards": [
-      {
-        "label": "Поле А",
-        "i": 9,
-        "k": 0
-      },
-      {
-        "label": "Поле Б",
-        "i": 9,
-        "k": 1
-      },
-      {
-        "label": "Поле В",
-        "i": 9,
-        "k": 2
-      },
-      {
-        "label": "Поле Г",
-        "i": 9,
-        "k": 3
-      }
-    ]
-  },
-  {
-    "id": "b11",
-    "title": "Порядок фигур",
-    "target": 1,
-    "rule": "Три ряда совпадают при циклическом сдвиге. Во втором направлении порядок обратный.",
-    "tip": "Можно предложить представить ряд кольцом.",
-    "cards": [
-      {
-        "label": "Ряд А",
-        "i": 10,
-        "k": 0
-      },
-      {
-        "label": "Ряд Б",
-        "i": 10,
-        "k": 1
-      },
-      {
-        "label": "Ряд В",
-        "i": 10,
-        "k": 2
-      },
-      {
-        "label": "Ряд Г",
-        "i": 10,
-        "k": 3
-      }
-    ]
-  },
-  {
-    "id": "b12",
-    "title": "Смысловые связи",
-    "target": 3,
-    "rule": "Первые три понятия связаны с будущим, воспоминание — с прошлым.",
-    "tip": "Уточните, основано ли объяснение на направлении времени или на степени обоснованности.",
-    "cards": [
-      {
-        "label": "Прогноз",
-        "i": 11,
-        "k": 0
-      },
-      {
-        "label": "Предсказание",
-        "i": 11,
-        "k": 1
-      },
-      {
-        "label": "Предчувствие",
-        "i": 11,
-        "k": 2
-      },
-      {
-        "label": "Воспоминание",
-        "i": 11,
-        "k": 3
-      }
-    ]
-  },
-  {
-    "id": "b13",
-    "title": "Отношения понятий",
-    "target": 2,
-    "rule": "В трёх парах часть соотносится с целым. Рассказ и повесть — самостоятельные жанры.",
-    "tip": "Допустимо иное последовательно применённое правило.",
-    "cards": [
-      {
-        "label": "Глава и роман",
-        "i": 12,
-        "k": 0
-      },
-      {
-        "label": "Сцена и пьеса",
-        "i": 12,
-        "k": 1
-      },
-      {
-        "label": "Рассказ и повесть",
-        "i": 12,
-        "k": 2
-      },
-      {
-        "label": "Куплет и песня",
-        "i": 12,
-        "k": 3
-      }
-    ]
-  },
-  {
-    "id": "b14",
-    "title": "Логические отношения",
-    "target": 3,
-    "rule": "Для первых трёх пар можно предложить причинную связь. Прилив и отлив — сменяющиеся фазы.",
-    "tip": "Различайте последовательность во времени и причинность.",
-    "cards": [
-      {
-        "label": "Дождь и лужа",
-        "i": 13,
-        "k": 0
-      },
-      {
-        "label": "Нагрев и плавление",
-        "i": 13,
-        "k": 1
-      },
-      {
-        "label": "Молния и гром",
-        "i": 13,
-        "k": 2
-      },
-      {
-        "label": "Прилив и отлив",
-        "i": 13,
-        "k": 3
-      }
-    ]
-  },
-  {
-    "id": "b15",
-    "title": "Способ связи",
-    "target": 2,
-    "rule": "Три слова можно расположить на оси уверенности в истинности суждения. Растерянность описывает затруднение в выборе действия.",
-    "tip": "Здесь намеренно возможны конкурирующие обобщения. Оценивайте обоснование.",
-    "cards": [
-      {
-        "label": "Сомнение",
-        "i": 14,
-        "k": 0
-      },
-      {
-        "label": "Уверенность",
-        "i": 14,
-        "k": 1
-      },
-      {
-        "label": "Растерянность",
-        "i": 14,
-        "k": 2
-      },
-      {
-        "label": "Убеждённость",
-        "i": 14,
-        "k": 3
-      }
-    ]
-  }
-];
+const FOURTH_EXTRA_TRIALS = [{"id":"fe1","title":"Проба 1 · Цифровые устройства","target":3,"colorMode":"bw_provocation","bwIndices":[1],"cards":[{"label":"Ноутбук"},{"label":"Смартфон"},{"label":"Планшет"},{"label":"Флешка"}]},{"id":"fe2","title":"Проба 2 · Дорога и движение","target":3,"colorMode":"color","bwIndices":[],"cards":[{"label":"Автомобиль"},{"label":"Велосипед"},{"label":"Самокат"},{"label":"Светофор"}]},{"id":"fe3","title":"Проба 3 · Измерение и инструменты","target":3,"colorMode":"bw_provocation","bwIndices":[0,1,3],"cards":[{"label":"Линейка"},{"label":"Термометр"},{"label":"Весы"},{"label":"Ножницы"}]},{"id":"fe4","title":"Проба 4 · Коммуникация","target":3,"colorMode":"color","bwIndices":[],"cards":[{"label":"Мессенджер"},{"label":"Эл. почта"},{"label":"Видеозвонок"},{"label":"Принтер"}]},{"id":"fe5","title":"Проба 5 · Музыка и звук","target":3,"colorMode":"bw_provocation","bwIndices":[0],"cards":[{"label":"Гитара"},{"label":"Пианино"},{"label":"Барабан"},{"label":"Микрофон"}]},{"id":"fe6","title":"Проба 6 · Медицина","target":3,"colorMode":"color","bwIndices":[],"cards":[{"label":"Стетоскоп"},{"label":"Тонометр"},{"label":"Градусник"},{"label":"Таблетка"}]},{"id":"fe7","title":"Проба 7 · Геометрия (2D и 3D)","target":3,"colorMode":"color","bwIndices":[],"cards":[{"label":"Круг"},{"label":"Квадрат"},{"label":"Треугольник"},{"label":"Куб"}]},{"id":"fe8","title":"Проба 8 (Зейгарник) · Зимний спорт и летний мяч","target":3,"colorMode":"bw_provocation","bwIndices":[0,2,3],"cards":[{"label":"Конькобежец"},{"label":"Сани"},{"label":"Лыжи"},{"label":"Футбольный мяч"}]},{"id":"fe9","title":"Проба 9 (Зейгарник) · Источники света","target":1,"colorMode":"color","bwIndices":[],"cards":[{"label":"Лампочка"},{"label":"Солнце"},{"label":"Фонарик"},{"label":"Свеча"}]},{"id":"fe10","title":"Проба 10 · Профессии и испытание","target":3,"colorMode":"color","bwIndices":[],"cards":[{"label":"Врач"},{"label":"Учитель"},{"label":"Инженер"},{"label":"Экзамен"}]},{"id":"fe11","title":"Проба 11 · Время суток и прибор","target":3,"colorMode":"bw_provocation","bwIndices":[1],"cards":[{"label":"Утро"},{"label":"День"},{"label":"Ночь"},{"label":"Будильник"}]},{"id":"fe12","title":"Проба 12 · Оплата и чек","target":3,"colorMode":"color","bwIndices":[],"cards":[{"label":"Кошелёк"},{"label":"Монеты"},{"label":"Банковская карта"},{"label":"Кассовый чек"}]},{"id":"fe13","title":"Проба 13 (Абстрактная) · Познание и источник","target":3,"colorMode":"bw_provocation","bwIndices":[1,2,3],"cards":[{"label":"Идея"},{"label":"Анализ"},{"label":"Мышление"},{"label":"Справочник"}]},{"id":"fe14","title":"Проба 14 (Абстрактная) · Отношения и формальность","target":3,"colorMode":"color","bwIndices":[],"cards":[{"label":"Доверие"},{"label":"Забота"},{"label":"Дружба"},{"label":"Договор"}]},{"id":"fe15","title":"Проба 15 (Абстрактная) · Закономерности и инструмент","target":3,"colorMode":"color","bwIndices":[],"cards":[{"label":"Симметрия"},{"label":"Ритм"},{"label":"Пропорция"},{"label":"Циркуль"}]}];
 const TESTS = [
   // ==================== ЭМОЦИОНАЛЬНО-АФФЕКТИВНАЯ СФЕРА ====================
   {
@@ -5696,14 +5260,139 @@ const TESTS = [
   }
 ,
   {
-    id:'fourth_extra',code:'4-й лишний · B',title:'Четвёртый лишний · серия B',
-    authors:'NeuroLab · авторская серия',isFourthExtra:true,
-    shortDesc:'15 проб на обобщение. Предметы, пространственные закономерности и смысловые связи. Разбор объяснений специалистом без диагностических порогов.',
-    sourceUrl:'#brandBtn',sourceLabel:'Авторский набор',duration:'15 проб',recommendedAgeText:'Возрастные нормы не установлены',
-    instruction:'Выберите один вариант и объясните вслух, что объединяет три остальных. В некоторых пробах возможны разные решения.',
-    questions:FOURTH_EXTRA_TRIALS.map(t=>({id:t.id,text:t.title})),defaultOptions:[],
-    getAgeStatus(){return {status:'adapted',label:'Качественная проба',note:'Экспериментальная серия без нормативов.'}},
-    score:scoreDeck
+    id: 'fourth_extra',
+    code: '4-й лишний (мышление)',
+    title: 'Исключение лишнего («Четвёртый лишний», художественный набор)',
+    shortDesc: '15 осовремененных, классических (Зейгарник) и абстрактных карточек с провокацией по цвету (в 6 пробах): пациент объясняет выбор вслух, а специалист кодирует нарушения мышления в «Сохранённых протоколах».',
+    authors: 'Б. В. Зейгарник, С. Я. Рубинштейн; осовремененный и абстрактный набор «Лаборатории нейронаук»',
+    sourceUrl: 'https://psylab.info/%D0%98%D1%81%D0%BA%D0%BB%D1%8E%D1%87%D0%B5%D0%BD%D0%B8%D0%B5_%D0%BB%D0%B8%D1%88%D0%BD%D0%B5%D0%B3%D0%BE',
+    sourceLabel: 'Методика «Исключение лишнего» (патопсихология)',
+    duration: '5–10 мин + кодирование',
+    minAge: 8,
+    isFourthExtra: true,
+    recommendedAgeText: '8–99 лет (включает классические пробы Зейгарник, 3 абстрактные пробы и 6 цветовых провокаций; кодируется специалистом в протоколах)',
+    instruction: 'Посмотрите на 4 карточки, выберите лишнюю, объясните своё решение вслух специалисту и нажмите «Следующая карточка»:',
+    questions: FOURTH_EXTRA_TRIALS.map(t => ({ id: t.id, text: t.title })),
+    defaultOptions: [],
+    getAgeStatus(age) {
+      if (age < 8) return { status: 'warning', label: 'Возраст младше 8 лет', note: 'Для детей 5–7 лет используются упрощённые предметные наборы.' };
+      return { status: 'adapted', label: 'Двухэтапная патопсихологическая проба', note: 'В 6 из 15 проб введена провокация по цвету (1 чёрно-белая среди цветных или 1 цветная среди чёрно-белых) для выявления соскальзывания на формальный признак.' };
+    },
+    score(answers, profile) {
+      const coding = answers._feCoding || {};
+      const codedKeys = FOURTH_EXTRA_TRIALS.filter(t => coding[t.id]);
+      if (codedKeys.length < FOURTH_EXTRA_TRIALS.length) {
+        const times = FOURTH_EXTRA_TRIALS.map(t => Number(answers[t.id]?.timeSec ?? 0)).filter(x => x > 0);
+        const avgTime = times.length ? (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1) : '—';
+        return {
+          primaryValue: `Ожидает кодирования (${codedKeys.length}/15)`,
+          numericScore: 0, maxScore: 15, normalizedPct: 0,
+          pendingCoding: true,
+          level: 'Предъявление завершено — ожидает кодирования специалистом',
+          severityColor: 'amber',
+          summary: 'Все 15 карточек предъявлены (среднее время: ' + avgTime + ' с). Откройте этот протокол в «Сохранённых протоколах», отметьте тип обобщения и нажмите «Сохранить результат».',
+          recommendation: 'Отметьте тип обобщения и нарушений мышления в форме кодирования и нажмите «Сохранить результат».',
+          ageNote: this.getAgeStatus(profile.age).note,
+          extraNotes: [],
+          safetyFlag: false,
+          chartType: 'bar',
+          chartData: {
+            labels: ['Норма (катег.)', 'Ситуатив.', 'Латент.', 'Обстоят.', 'Паралог.', 'Резонер.', 'Разноплан.', 'Ошибка'],
+            datasets: [{ label: 'Пробы', data: [0,0,0,0,0,0,0,0], backgroundColor: ['#0f766e','#f59e0b','#e11d48','#0284c7','#be123c','#7c3aed','#9333ea','#64748b'], borderRadius: 5 }]
+          },
+          chartMax: 15,
+          keyBreakdown: [{ label: 'Статус протокола', value: 'Ожидает кодирования специалистом', note: 'Не включено в финальное заключение до кодирования' }]
+        };
+      }
+
+      const cnt = { cat: 0, sit: 0, lat: 0, circ: 0, para: 0, res: 0, div: 0, err: 0 };
+      const byType = { cat: [], sit: [], lat: [], circ: [], para: [], res: [], div: [], err: [] };
+      const times = [];
+      let colorProvocationHits = 0;
+
+      FOURTH_EXTRA_TRIALS.forEach((t, idx) => {
+        const c = coding[t.id];
+        const ans = answers[t.id] || {};
+        const pickedLabel = (ans.choiceIdx !== null && ans.choiceIdx !== undefined && t.cards[ans.choiceIdx]) ? (' → «' + t.cards[ans.choiceIdx].label + '»') : '';
+        const tag = '№' + (idx + 1) + pickedLabel;
+        if (cnt[c] !== undefined) {
+          cnt[c]++;
+          byType[c].push(tag);
+        }
+        if (c === 'lat' && t.bwIndices && t.bwIndices.length > 0) colorProvocationHits++;
+        const ts = Number(ans.timeSec ?? 0);
+        if (ts > 0) times.push(ts);
+      });
+
+      const avgTime = times.length ? (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1) : '—';
+      const distCount = cnt.lat + cnt.para + cnt.res + cnt.div;
+      const deficitPct = Math.min(100, Math.round(((cnt.sit * 0.7 + cnt.circ * 0.8 + cnt.err * 1.0 + distCount * 1.6) / 15) * 100));
+
+      const detailedNarratives = [];
+      if (cnt.sit > 0) detailedNarratives.push('Снижение уровня обобщения (конкретно-ситуативный тип, ' + cnt.sit + ' пробы: ' + byType.sit.join(', ') + ') — склонность объединять объекты по внешним, бытовым или функциональным ситуациям вместо опоры на существенные родовые категории.');
+      if (cnt.lat > 0) detailedNarratives.push('Соскальзывание на латентный признак (' + cnt.lat + ' пробы: ' + byType.lat.join(', ') + ') — исключение на основе случайного, формального или второстепенного свойства' + (colorProvocationHits > 0 ? ' (в т.ч. в ' + colorProvocationHits + ' пробах сработала провокация по цвету/монохромности)' : '') + '.');
+      if (cnt.circ > 0) detailedNarratives.push('Обстоятельность и вязкость мышления (' + cnt.circ + ' пробы: ' + byType.circ.join(', ') + ') — избыточная детализация, застревание на побочных уточнениях с затруднением быстрого выделения главного критерия.');
+      if (cnt.para > 0) detailedNarratives.push('Паралогичность мышления (' + cnt.para + ' пробы: ' + byType.para.join(', ') + ') — нарушение причинно-следственных связей и логической последовательности суждений с опорой на неадекватные умозаключения.');
+      if (cnt.res > 0) detailedNarratives.push('Резонерство (' + cnt.res + ' пробы: ' + byType.res.join(', ') + ') — склонность к отвлечённому, многословному и бесплодному мудрствованию, уводящему от конкретной сути задачи.');
+      if (cnt.div > 0) detailedNarratives.push('Разноплановость мышления (' + cnt.div + ' пробы: ' + byType.div.join(', ') + ') — использование несопоставимых, меняющихся оснований классификации внутри одной пробы.');
+      if (cnt.err > 0) detailedNarratives.push('Ошибки исключения / отказы от решения (' + cnt.err + ' пробы: ' + byType.err.join(', ') + ') — трудности удержания инструкции или самостоятельного поиска основания без коррекции.');
+
+      let level, severityColor, summary, recommendation;
+      if (distCount >= 2) {
+        level = 'Искажение процессов и логики мышления (' + distCount + ' проб)';
+        severityColor = 'rose';
+        summary = 'Категориальная норма: ' + cnt.cat + '/15. Выявлены патопсихологические нарушения мышления: ' + detailedNarratives.join(' ');
+        recommendation = 'В клиническом заключении отразить характер выявленных искажений (соскальзывание, паралогичность, резонерство, разноплановость) и сопоставить с данными очного интервью и шкал PANSS / SOPS / СМОЛ.';
+      } else if (cnt.circ >= 3 || cnt.sit >= 4 || cnt.err >= 4 || distCount === 1) {
+        level = cnt.circ >= 3 && cnt.sit < 4 ? 'Обстоятельность / вязкость мышления' : (cnt.sit >= 4 ? 'Снижение уровня обобщения (конкретно-ситуативный тип)' : 'Умеренные особенности мышления');
+        severityColor = (cnt.sit >= 6 || cnt.circ >= 5 || cnt.err >= 5) ? 'orange' : 'amber';
+        summary = 'Категориальная норма: ' + cnt.cat + '/15. ' + detailedNarratives.join(' ');
+        recommendation = 'Оцените динамику внимания (Таблицы Шульте, TMT), когнитивный статус (MMSE) и возможный вклад астении, тревоги или органических факторов.';
+      } else {
+        level = 'Сохранный категориально-понятийный уровень мышления (' + cnt.cat + '/15)';
+        severityColor = 'emerald';
+        summary = 'Преобладает категориально-понятийное обобщение (' + cnt.cat + ' из 15 проб, среднее время: ' + avgTime + ' с).' + (detailedNarratives.length ? ' Единичные особенности: ' + detailedNarratives.join(' ') : ' Нарушений уровня, темпа и логики обобщения (включая устойчивость к цветовым провокациям) не выявлено.');
+        recommendation = 'Операциональная сторона мышления и способность к абстрагированию сохранны.';
+      }
+
+      const qualNote = (answers._feNote || '').trim();
+      const extraNotes = ['Среднее время реакции на пробу: ' + avgTime + ' сек.'];
+      if (colorProvocationHits > 0) extraNotes.push('Внимание: в ' + colorProvocationHits + ' из 6 проб с цветовым контрастом пациент опёрся на формальный признак цвета.');
+      if (qualNote) extraNotes.push('Качественные заметки специалиста: ' + qualNote);
+
+      return {
+        primaryValue: 'Норма:' + cnt.cat + '/15 · Наруш.:' + (15 - cnt.cat),
+        numericScore: deficitPct,
+        maxScore: 100,
+        normalizedPct: deficitPct,
+        pendingCoding: false,
+        level, severityColor, summary, recommendation,
+        ageNote: this.getAgeStatus(profile.age).note,
+        extraNotes,
+        safetyFlag: false,
+        chartType: 'bar',
+        chartData: {
+          labels: ['Норма (катег.)', 'Ситуатив.', 'Латент.', 'Обстоят.', 'Паралог.', 'Резонер.', 'Разноплан.', 'Ошибка'],
+          datasets: [{
+            label: 'Число проб (из 15)',
+            data: [cnt.cat, cnt.sit, cnt.lat, cnt.circ, cnt.para, cnt.res, cnt.div, cnt.err],
+            backgroundColor: ['#0f766e', '#f59e0b', '#e11d48', '#0284c7', '#be123c', '#7c3aed', '#9333ea', '#64748b'],
+            borderRadius: 6
+          }]
+        },
+        chartMax: 15,
+        keyBreakdown: [
+          { label: 'Категориально-понятийное (норма)', value: cnt.cat + ' / 15', note: byType.cat.length ? 'Пробы: ' + byType.cat.join(', ') : 'Опора на существенные родовые признаки' },
+          { label: 'Конкретно-ситуативное (снижение уровня)', value: cnt.sit + ' / 15', note: byType.sit.length ? 'Пробы: ' + byType.sit.join(', ') : 'Не выявлено' },
+          { label: 'Соскальзывание на латентный признак', value: cnt.lat + ' / 15', note: byType.lat.length ? 'Пробы: ' + byType.lat.join(', ') : 'Не выявлено' },
+          { label: 'Обстоятельность мышления', value: cnt.circ + ' / 15', note: byType.circ.length ? 'Пробы: ' + byType.circ.join(', ') : 'Не выявлено' },
+          { label: 'Паралогичность', value: cnt.para + ' / 15', note: byType.para.length ? 'Пробы: ' + byType.para.join(', ') : 'Не выявлено' },
+          { label: 'Резонерство', value: cnt.res + ' / 15', note: byType.res.length ? 'Пробы: ' + byType.res.join(', ') : 'Не выявлено' },
+          { label: 'Разноплановость', value: cnt.div + ' / 15', note: byType.div.length ? 'Пробы: ' + byType.div.join(', ') : 'Не выявлено' },
+          { label: 'Неверное исключение / отказ', value: cnt.err + ' / 15', note: byType.err.length ? 'Пробы: ' + byType.err.join(', ') : 'Не выявлено' }
+        ]
+      };
+    }
   },
   {
     id: 'luria10',
@@ -6246,12 +5935,12 @@ function startTest(testId) {
   state.currentAnswers = {};
   const test = TESTS.find(t => t.id === testId);
   if(test?.isFourthExtra) {
-    state.currentAnswers._series="B";state.currentAnswers._orders=trialOrders(FOURTH_EXTRA_TRIALS)
+    state.currentAnswers._orders=trialOrders(FOURTH_EXTRA_TRIALS)
     if(!window.labArt){
       state.view='test'
       const answers=state.currentAnswers
       const script=document.createElement('script')
-      script.src='./cards.js?v=beta27'
+      script.src='./cards.js?v=release28'
       script.onload=()=>{if(state.currentAnswers===answers&&state.view==='test')render()}
       script.onerror=()=>{if(state.currentAnswers===answers&&state.view==='test'){state.view='catalog';render();showToast('Не удалось загрузить карточки. Повторите попытку.','error')}}
       document.head.appendChild(script)
@@ -6992,16 +6681,18 @@ function renderFourthExtraStep(test) {
     const c=trial.cards[cIdx];
     const isSel = ans.choiceIdx === cIdx;
     return `
-      <button type="button" aria-label="${c.i>=6&&c.i<11?'Вариант '+(state.currentAnswers._orders[trial.id].indexOf(cIdx)+1):c.label}" aria-pressed="${isSel}" data-fe-pick="${cIdx}"
+      <button type="button" data-fe-pick="${cIdx}"
         class="p-3 sm:p-4 rounded-2xl border-2 transition-all flex flex-col items-center justify-center gap-2.5 bg-[#fdfaf3] shadow-xs ${isSel ? 'border-teal-700 ring-2 ring-teal-600/35 bg-[#f0fdfa]' : 'border-amber-900/20 hover:border-amber-900/45'}">
-        ${c.i<11?window.labArt(c.i,c.k):''}
-        ${c.i>=6&&c.i<11?'':`<span class="font-bold text-slate-900">${c.label}</span>`}
+        <div class="w-full aspect-square max-w-[190px] rounded-xl border border-amber-900/15 bg-white overflow-hidden shadow-inner">
+          <img src="${window.labArt[trial.id][cIdx]}" alt="${c.label}" class="w-full h-full object-cover block" />
+        </div>
+        <span class="text-base sm:text-lg font-bold tracking-tight text-slate-900">${c.label}</span>
       </button>`;
   }).join('');
 
   return `
     <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-8 shadow-xs">
-      <div class="flex flex-wrap gap-2 items-center justify-between text-xs font-semibold text-slate-500 uppercase tracking-wider mb-4">
+      <div class="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase tracking-wider mb-4">
         <span>Карточка ${idx + 1} из ${FOURTH_EXTRA_TRIALS.length}</span>
         <span>Назовите лишнее и объясните выбор вслух</span>
       </div>
@@ -7604,21 +7295,20 @@ function downloadWordDoc(title, bodyHtml, filename) {
 
 function renderFourthExtraCodingBlock(rec) {
   if (rec.testId !== 'fourth_extra') return '';
-  if(rec.answers?._series!=='B')return '<p>Архивная серия A. Разметка по новой серии недоступна.</p>';
+  if(rec.answers?._series==='B')return '<p>Архивный набор B. Повторное кодирование другой серией отключено.</p>';
   const coding = (rec.answers && rec.answers._feCoding) ? rec.answers._feCoding : {};
   const qualNote = (rec.answers && rec.answers._feNote) ? rec.answers._feNote : '';
   const isPending = rec.result && rec.result.pendingCoding;
 
   const opts = [
-    { val: 'cat',  label: 'Категория',              activeCls: 'bg-teal-700 text-white border-teal-700' },
-    {val:'alt',label:'Иное обоснование',activeCls:'bg-teal-700 text-white border-teal-700'},
-    { val: 'sit',  label: 'Ситуация',          activeCls: 'bg-amber-600 text-white border-amber-600' },
-    { val: 'lat',  label: 'Особый признак',       activeCls: 'bg-rose-600 text-white border-rose-600' },
+    { val: 'cat',  label: 'Норма (катег.)',              activeCls: 'bg-teal-700 text-white border-teal-700' },
+    { val: 'sit',  label: 'Конкр.-ситуативное',          activeCls: 'bg-amber-600 text-white border-amber-600' },
+    { val: 'lat',  label: 'Соскальз. на латентн.',       activeCls: 'bg-rose-600 text-white border-rose-600' },
     { val: 'circ', label: 'Обстоятельность',             activeCls: 'bg-sky-700 text-white border-sky-700' },
-    { val: 'para', label: 'Неясная логика',              activeCls: 'bg-rose-800 text-white border-rose-800' },
-    { val: 'res',  label: 'Рассуждение',                 activeCls: 'bg-violet-700 text-white border-violet-700' },
-    { val: 'div',  label: 'Смена основания',             activeCls: 'bg-purple-700 text-white border-purple-700' },
-    { val: 'err',  label: 'Отказ / нет ответа',              activeCls: 'bg-slate-700 text-white border-slate-700' }
+    { val: 'para', label: 'Паралогичность',              activeCls: 'bg-rose-800 text-white border-rose-800' },
+    { val: 'res',  label: 'Резонерство',                 activeCls: 'bg-violet-700 text-white border-violet-700' },
+    { val: 'div',  label: 'Разноплановость',             activeCls: 'bg-purple-700 text-white border-purple-700' },
+    { val: 'err',  label: 'Ошибка / отказ',              activeCls: 'bg-slate-700 text-white border-slate-700' }
   ];
 
   const rowsHtml = FOURTH_EXTRA_TRIALS.map((tr, idx) => {
@@ -7626,7 +7316,7 @@ function renderFourthExtraCodingBlock(rec) {
     const picked = (ans.choiceIdx !== null && ans.choiceIdx !== undefined && tr.cards[ans.choiceIdx])
       ? tr.cards[ans.choiceIdx].label
       : 'озвучено устно';
-    const position=rec.answers._orders[tr.id].indexOf(ans.choiceIdx)+1;
+    const isTargetMatch = ans.choiceIdx === tr.target;
     const curCode = coding[tr.id] || '';
     const cardsList = (rec.answers?._orders?.[tr.id]||[0,1,2,3]).map(ci=>ci===tr.target?'<u>'+tr.cards[ci].label+'</u>':tr.cards[ci].label).join(', ');
     const btns = opts.map(o => {
@@ -7640,12 +7330,10 @@ function renderFourthExtraCodingBlock(rec) {
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <div class="text-xs font-bold text-slate-900">${idx + 1}. ${tr.title} <span class="font-normal text-slate-500">(${cardsList})</span></div>
           <div class="text-[11px] font-medium text-slate-600">
-            Выбор пациента: <strong class="text-slate-800">${position?position+" · ":""}${picked}</strong>
+            Выбор пациента: <strong class="${ans.choiceIdx !== null && ans.choiceIdx !== undefined ? (isTargetMatch ? 'text-teal-700' : 'text-rose-700') : 'text-slate-700'}">${picked}</strong>
             ${ans.timeSec ? ` · ${ans.timeSec} с` : ''}
           </div>
         </div>
-        ${window.labArt&&idx<11?'<div class="flex gap-2">'+rec.answers._orders[tr.id].map(ci=>'<div style="width:22%;max-width:72px;border-radius:8px;border:1px solid '+(ans.choiceIdx===ci?'#0f766e':'#e2e8f0')+'">'+window.labArt(idx,ci)+'</div>').join('')+'</div>':''}
-        <p class="text-sm mb-2">${tr.rule} ${tr.tip}</p>
         <div class="flex flex-wrap gap-1.5">${btns}</div>
       </div>`;
   }).join('');
