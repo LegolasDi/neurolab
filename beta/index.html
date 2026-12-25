@@ -103,13 +103,66 @@
 }
 @media(max-width:360px){#brandBtn>div:last-child>div+div{display:none}header nav[aria-label]{grid-template-columns:1fr 1.25fr 1.4fr}header nav button.nav-btn{flex-wrap:wrap}}
 </style>
+<style>
+body{background:#f6f8f7;color:#193630}
+#brandBtn>div:first-child{background:#104d43;width:52px;height:52px;border-radius:16px}
+#brandBtn svg{width:31px;height:31px}
+#brandBtn>div:last-child>div:first-child{font:600 clamp(25px,2.4vw,32px)/1.12 Georgia,"Times New Roman",serif;letter-spacing:-.035em;color:#103f36}
+#brandBtn>div:last-child>div+div{font-size:13px;font-weight:400;color:#536a65;margin-top:4px}
+@media(min-width:1024px){#mast{min-height:96px}#mast nav{flex-shrink:0}#mast .nav-btn{font-size:15px;min-height:44px}}
+#profileBar{background:#eaf3f0;border-bottom:1px solid #d6e6e0;color:#204b42}
+#profileBar summary,#catalogMenu summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}
+#profileBar summary::-webkit-details-marker,#catalogMenu summary::-webkit-details-marker{display:none}
+#profileBar summary{min-height:54px;flex-wrap:wrap;padding:9px 0;font-size:14px}
+#profileBar summary strong{font-weight:600}
+#profileBar #ageGroupBadge,#profileStatus{font-size:13px;color:#46655d}
+#profileBar summary .edit{margin-left:auto;color:#08695b;font-weight:600}
+#profileBar details[open] summary .edit,#catalogMenu[open] summary .down{transform:rotate(180deg)}
+#profileFields{display:flex;align-items:center;flex-wrap:wrap;gap:14px;padding:4px 0 18px}
+#profileFields :is(input:not([type=checkbox]),select,button){background:white;color:#163e36;border:1px solid #c6d9d3;border-radius:8px;min-height:36px}
+#profileFields :is(label,span){color:#35554d}
+#profileFields button:hover{background:#d3e7df}
+#profileFields #patientNameInput::placeholder{color:#60736f}
+.catTitle{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.catTitle h1{font-weight:600;font-size:24px;color:#172f2a;letter-spacing:-.035em}
+.catTitle span{color:#526962;font-size:14px}
+.catTools{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,35%);align-items:start;gap:12px;margin-bottom:22px;position:relative}
+.catSearch,#catalogMenu summary{border:1px solid #ccdcd6;background:#fff;border-radius:12px;display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px;font-size:15px;color:#1c5146}
+.catSearch input{flex:1;min-width:0;outline:none;font-size:16px;color:#133c33;background:transparent}
+.catSearch :is(i,svg),#catalogMenu summary svg,#profileBar summary svg{width:19px;height:19px;flex-shrink:0}
+.catSearch:focus-within,#catalogMenu[open] summary{box-shadow:0 0 0 3px #dcefe9;border-color:#297e69}
+#catalogMenu summary{padding-block:8px;font-weight:500}
+#catalogMenu summary .down{margin-left:auto}
+#catalogMenu summary:hover,.catChoice:hover{background:#f0f8f5}
+#catList{position:absolute;top:calc(100% + 8px);right:0;z-index:20;width:min(100%,840px);background:#fff;border:1px solid #d3e2dc;border-radius:14px;box-shadow:0 15px 50px #123c3021;padding:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:min(65vh,620px);overflow:auto;overscroll-behavior:contain}
+.catChoice{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:12px;padding:10px 12px;border-radius:8px;font-size:14px;min-height:44px;color:#28463e}
+.catChoice span{font-size:13px;color:#607970}
+.catChoice[aria-pressed=true]{background:#e0f2eb;color:#095f4e;font-weight:600}
+#labGrid article{border-color:#d9e4df}
+#labGrid article>div:first-child>div:first-child>span:first-child{background:#184f46;flex-shrink:0}
+#labGrid article>div:first-child>div:first-child>span:last-child{overflow-wrap:anywhere;min-width:0}
+@media(max-width:720px){
+#brandBtn>div:first-child{width:40px;height:40px;border-radius:12px}
+#brandBtn svg{width:25px;height:25px}
+#brandBtn>div:last-child>div:first-child{font-size:clamp(19px,5.4vw,24px)}
+#brandBtn>div:last-child>div+div{font-size:11px}
+#profileBar summary{gap:6px;font-size:13px}
+#profileStatus{flex-basis:100%;order:5}
+#profileBar #ageGroupBadge{font-size:12px}
+#profileFields :is(select,input){font-size:16px;max-width:100%}
+.catTitle h1{font-size:21px}.catTitle span{font-size:12px}.catTitle{margin-bottom:10px}
+.catTools{grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:14px}
+.catSearch,#catalogMenu summary{min-height:46px;padding-inline:12px}
+#catList{grid-template-columns:minmax(0,1fr);max-height:52vh}
+}
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- Header -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
     <div style="display:flex;align-items:center;justify-content:center;gap:12px;padding:7px 12px;color:#fff;background:#163b37;font:500 13px/1.35 system-ui,sans-serif"><b style="white-space:nowrap;font-size:12px;letter-spacing:1px;color:#fee6a2">NEUROLAB BETA</b><span>Только вымышленные данные · История на время сеанса вкладки</span></div>
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 min-h-[4.25rem] py-2 flex items-center justify-between gap-4">
+    <div id="mast" class="max-w-6xl mx-auto px-4 sm:px-6 min-h-[4.25rem] py-2 flex items-center justify-between gap-4">
       <button id="brandBtn" type="button" class="flex items-center gap-3 text-left group focus:outline-none min-w-0">
         <div class="w-10 h-10 rounded-xl bg-teal-700 text-white flex items-center justify-center shadow-sm group-hover:bg-teal-800 transition-colors shrink-0">
           <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -143,16 +196,10 @@
     </div>
   </header>
 
-  <!-- Patient Profile Bar -->
-  <section class="bg-slate-900 text-white border-b border-slate-800 no-print">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-3 sm:gap-4">
-        <div class="flex items-center gap-2 text-teal-300 text-xs font-semibold uppercase tracking-wider">
-          <i data-lucide="user-check" class="w-4 h-4"></i>
-          <span>Профиль пациента</span>
-        </div>
-
-        <label class="flex items-center gap-2 text-sm">
+  <section id="profileBar" class="no-print">
+    <details class="max-w-6xl mx-auto px-4 sm:px-6">
+      <summary><i data-lucide="user-round"></i><strong>Профиль пациента</strong><span id="ageGroupBadge">Возраст не указан</span><span id="profileStatus"></span><i class="edit" data-lucide="chevron-down"></i></summary>
+      <div id="profileFields">        <label class="flex items-center gap-2 text-sm">
           <span class="text-slate-300">Возраст:</span>
           <input id="patientAgeInput" type="number" min="0" max="99" value="0"
             class="w-16 px-2 py-1 rounded-md bg-slate-800 border border-slate-700 text-white text-center font-semibold focus:outline-none focus:border-teal-400" />
@@ -183,13 +230,8 @@
         <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none" title="Во время прохождения теста пациент не увидит клиническое название методики">
           <input id="hideTestTitleToggle" type="checkbox" checked class="accent-teal-500 w-3.5 h-3.5 rounded" />
           <span>Скрывать название теста</span>
-        </label>
-      </div>
-
-      <div id="ageGroupBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-teal-900/60 text-teal-200 border border-teal-700/60">
-        Возраст не указан (0 лет)
-      </div>
-    </div>
+        </label></div>
+    </details>
   </section>
 
   <!-- Main Content -->
@@ -5744,6 +5786,10 @@ function severityClasses(color) {
   return map[color] || map.emerald;
 }
 
+function updateProfileSummary(){
+  const status=document.getElementById('profileStatus')
+  if(status)status.textContent=[state.profile.name.trim()?'Код указан':'',({male:'Мужской',female:'Женский'})[state.profile.sex],state.hideTestTitle?'Название теста скрыто':'Название теста видно'].filter(Boolean).join(' · ')
+}
 function updateHeaderBadges() {
   const badge = document.getElementById('historyCountBadge');
   if (badge) badge.textContent = String(state.history.length);
@@ -5754,8 +5800,9 @@ function updateHeaderBadges() {
       ? 'nav-btn px-3 py-2 rounded-lg text-sm font-semibold bg-teal-50 text-teal-800 transition-colors flex items-center gap-1.5'
       : 'nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors flex items-center gap-1.5';
   });
+  updateProfileSummary()
   const ageBadge = document.getElementById('ageGroupBadge');
-  if (ageBadge) ageBadge.textContent = (!state.profile.age || state.profile.age <= 0) ? 'Возраст не указан (0 лет)' : ('Возрастная группа: ' + getAgeGroupLabel(state.profile.age));
+  if (ageBadge) ageBadge.textContent = (!state.profile.age || state.profile.age <= 0) ? 'Возраст не указан' : (state.profile.age + ' лет · ' + getAgeGroupLabel(state.profile.age));
 }
 
 function destroyCharts() {
@@ -5809,12 +5856,6 @@ function renderCatalogView(cardsOnly=false) {
   });
 
   filtered.sort((a,b)=>LAB_GROUPS.findIndex(g=>g[0]===a.category)-LAB_GROUPS.findIndex(g=>g[0]===b.category));
-  const catButtons = CATEGORIES.map(c => {
-    const active = state.categoryFilter === c.id;
-    const cnt = c.id === 'all' ? TESTS.length : TESTS.filter(t => t.category === c.id).length;
-    return `<button type="button" data-cat="${c.id}" class="cat-filter-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors ${active ? 'bg-teal-700 text-white shadow-xs' : 'bg-white text-slate-700 border border-slate-200 hover:border-teal-400'}">${c.label} <span class="opacity-75">(${cnt})</span></button>`;
-  }).join('');
-
   const cards = filtered.length ? filtered.map(t => {
     const ageInfo = getSafeAgeStatus(t, state.profile.age);
     const agePill = ageInfo.status === 'valid'
@@ -5854,37 +5895,20 @@ function renderCatalogView(cardsOnly=false) {
     </div>
   `;
   if(cardsOnly)return cards;
+  const current=CATEGORIES.find(c=>c.id===state.categoryFilter)
+  const catButtons=CATEGORIES.map(c=>{
+    const count=c.id==='all'?TESTS.length:TESTS.filter(t=>t.category===c.id).length
+    return `<button type="button" class="catChoice" data-cat="${c.id}" aria-pressed="${current.id===c.id}">${c.label}<span>${count}</span></button>`
+  }).join('')
   return `
-    <div class="mb-6 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mb-1">Клинические психодиагностические методики</h1>
-          <p class="text-sm text-slate-600 max-w-2xl">
-            Опросники, задания и вопросы для беседы. Рабочие переводы отмечены отдельно. Разделов — ${CATEGORIES.length-1}.
-          </p>
-        </div>
-        <div class="flex items-center gap-3 shrink-0">
-          <div class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-center">
-            <div class="text-lg font-bold text-slate-900">${TESTS.length}</div>
-            <div class="text-xs text-slate-500">методик</div>
-          </div>
-          <div class="px-3.5 py-2 rounded-xl bg-teal-50 border border-teal-200 text-center">
-            <div class="text-lg font-bold text-teal-800">${state.history.length}</div>
-            <div class="text-xs text-teal-700">протоколов</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="mt-5 pt-4 border-t border-slate-100 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">${catButtons}</div>
-        <div class="relative lg:w-64 shrink-0">
-          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          <input id="searchTestsInput" type="text" value="${state.searchQuery.replace(/"/g, '&quot;')}" placeholder="Поиск (СМОЛ, Кеттелл, Равен, БАР...)"
-            class="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-teal-600" />
-        </div>
-      </div>
+    <div class="catTitle"><h1>Каталог методик</h1><span id="catalogCount" aria-live="polite">Показано ${filtered.length} из ${TESTS.length}</span></div>
+    <div class="catTools">
+      <label class="catSearch"><i data-lucide="search"></i><input type="search" id="searchTestsInput" aria-label="Поиск методики" value="${escapeXml(state.searchQuery)}" placeholder="Название или код методики"></label>
+      <details id="catalogMenu">
+        <summary><i data-lucide="layers"></i>${current.id==='all'?'Все разделы · '+(CATEGORIES.length-1):current.label}<i class="down" data-lucide="chevron-down"></i></summary>
+        <div id="catList">${catButtons}</div>
+      </details>
     </div>
-
     <div id="labGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
       ${cards}
     </div>
@@ -5892,9 +5916,17 @@ function renderCatalogView(cardsOnly=false) {
 }
 
 function bindCatalogEvents(){
-  document.querySelectorAll('.cat-filter-btn').forEach(btn => {
-    btn.addEventListener('click', () => { state.categoryFilter = btn.getAttribute('data-cat'); render(); });
-  });
+  const menu=document.getElementById('catalogMenu')
+  const trigger=menu.querySelector('summary')
+  menu.onkeydown=e=>{if(e.key==='Escape'){menu.open=false;trigger.focus()}}
+  menu.onfocusout=e=>{if(e.relatedTarget&&!menu.contains(e.relatedTarget))menu.open=false}
+  menu.querySelectorAll('[data-cat]').forEach(btn=>{
+    btn.onclick=()=>{
+      state.categoryFilter=btn.dataset.cat
+      render()
+      document.querySelector('#catalogMenu summary').focus({preventScroll:true})
+    }
+  })
   const searchInput = document.getElementById('searchTestsInput');
   if (searchInput) {
     searchInput.addEventListener('input', (e) => {
@@ -5904,6 +5936,7 @@ function bindCatalogEvents(){
         if (!searchInput.isConnected) return
         const grid=document.getElementById('labGrid')
         grid.innerHTML=renderCatalogView(true)
+        document.getElementById("catalogCount").textContent="Показано "+grid.querySelectorAll("article").length+" из "+TESTS.length
         bindGrid()
         if(window.lucide) lucide.createIcons()
       },120)
@@ -9100,6 +9133,10 @@ function renderNormsView() {
 // ============================================================================
 
 function init() {
+  document.addEventListener('pointerdown',e=>{
+    const menu=document.getElementById('catalogMenu')
+    if(menu?.open&&!menu.contains(e.target))menu.open=false
+  })
   loadHistory();
   document.getElementById('brandBtn').addEventListener('click', () => { state.view = 'catalog'; render(); });
   document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -9126,7 +9163,7 @@ function init() {
   });
 
   document.getElementById('patientSexSelect').addEventListener('change', (e) => { state.profile.sex = e.target.value; render(); });
-  document.getElementById('patientNameInput').addEventListener('input', (e) => { state.profile.name = e.target.value; });
+  document.getElementById('patientNameInput').addEventListener('input', (e) => { state.profile.name = e.target.value; updateProfileSummary(); });
   const hideToggle = document.getElementById('hideTestTitleToggle');
   if (hideToggle) {
     hideToggle.checked = state.hideTestTitle;
