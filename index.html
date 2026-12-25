@@ -6,8 +6,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Нейролаб" />
-  <meta name="theme-color" content="#0f766e" />
-  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#163b37" />
+  <link rel="manifest" href="./manifest.json?v=31" />
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="referrer" content="no-referrer">
+  <script src="./install.js?v=31"></script>
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%230f766e%22%2F%3E%3Cg%20transform%3D%22translate%2812%2C12%29%20scale%281.66%29%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9.5%202A2.5%202.5%200%200%201%2012%204.5v15a2.5%202.5%200%200%201-4.96.44%202.5%202.5%200%200%201-2.96-3.08%203%203%200%200%201-.34-5.58%202.5%202.5%200%200%201%201.32-4.24%202.5%202.5%200%200%201%201.98-3A2.5%202.5%200%200%201%209.5%202Z%22%2F%3E%3Cpath%20d%3D%22M14.5%202A2.5%202.5%200%200%200%2012%204.5v15a2.5%202.5%200%200%200%204.96.44%202.5%202.5%200%200%200%202.96-3.08%203%203%200%200%200%20.34-5.58%202.5%202.5%200%200%200-1.32-4.24%202.5%202.5%200%200%200-1.98-3A2.5%202.5%200%200%200%2014.5%202Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" />
   <title>Лаборатория нейронаук. Центр ментального здоровья сети клиник «Семейный доктор»</title>
@@ -123,8 +126,8 @@
 [data-fe-pick] svg{width:100%;max-width:158px;aspect-ratio:1}
 @media(max-width:1023px){
  body>header.no-print{position:static!important}
-
- body>header>div:first-child{display:flex!important;flex-direction:column;align-items:stretch;gap:6px;padding:9px 12px 6px}
+ body>header>div:first-child{padding:6px 10px!important;font-size:11px!important;gap:8px!important}
+ body>header>div:nth-child(2){display:flex!important;flex-direction:column;align-items:stretch;gap:6px;padding:9px 12px 6px}
  #brandBtn{width:100%;gap:10px}
  #brandBtn>div:last-child>div:first-child{font-size:16px}
  #brandBtn>div:last-child>div+div{font-size:11px;line-height:1.3}
@@ -139,13 +142,94 @@
 }
 @media(max-width:360px){#brandBtn>div:last-child>div+div{display:none}header nav[aria-label]{grid-template-columns:1fr 1.25fr 1.4fr}header nav button.nav-btn{flex-wrap:wrap}}
 </style>
-</head>
+<style>
+body{background:#f6f8f7;color:#193630}
+#brandBtn>div:first-child{background:#104d43;width:52px;height:52px;border-radius:16px}
+#brandBtn svg{width:31px;height:31px}
+#brandBtn>div:last-child>div:first-child{font:600 clamp(25px,2.4vw,32px)/1.12 Georgia,"Times New Roman",serif;letter-spacing:-.035em;color:#103f36}
+#brandBtn>div:last-child>div+div{font-size:13px;font-weight:400;color:#536a65;margin-top:4px}
+@media(min-width:1024px){#mast{min-height:96px}#mast nav{flex-shrink:0}#mast .nav-btn{font-size:15px;min-height:44px}}
+#profileBar{background:#eaf3f0;border-bottom:1px solid #d6e6e0;color:#204b42}
+#profileBar summary,#catalogMenu summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}
+#profileBar summary::-webkit-details-marker,#catalogMenu summary::-webkit-details-marker{display:none}
+#profileBar summary{min-height:54px;flex-wrap:wrap;padding:9px 0;font-size:14px}
+#profileBar summary strong{font-weight:600}
+#profileBar #ageGroupBadge,#profileStatus{font-size:13px;color:#46655d}
+#profileBar summary .edit{margin-left:auto;color:#08695b;font-weight:600}
+#profileBar details[open] summary .edit,#catalogMenu[open] summary .down{transform:rotate(180deg)}
+#profileFields{display:flex;align-items:center;flex-wrap:wrap;gap:14px;padding:4px 0 18px}
+#profileFields :is(input:not([type=checkbox]),select,button){background:white;color:#163e36;border:1px solid #c6d9d3;border-radius:8px;min-height:36px}
+#profileFields :is(label,span){color:#35554d}
+#profileFields button:hover{background:#d3e7df}
+#profileFields #patientNameInput::placeholder{color:#60736f}
+.catTitle{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.catTitle h1{font-weight:600;font-size:24px;color:#172f2a;letter-spacing:-.035em}
+.catTitle span{color:#526962;font-size:14px}
+.catTools{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,35%);align-items:start;gap:12px;margin-bottom:22px;position:relative}
+.catSearch,#catalogMenu summary{border:1px solid #ccdcd6;background:#fff;border-radius:12px;display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px;font-size:15px;color:#1c5146}
+.catSearch input{flex:1;min-width:0;outline:none;font-size:16px;color:#133c33;background:transparent}
+.catSearch :is(i,svg),#catalogMenu summary svg,#profileBar summary svg{width:19px;height:19px;flex-shrink:0}
+.catSearch:focus-within,#catalogMenu[open] summary{box-shadow:0 0 0 3px #dcefe9;border-color:#297e69}
+#catalogMenu summary{padding-block:8px;font-weight:500}
+#catalogMenu summary .down{margin-left:auto}
+#catalogMenu summary:hover,.catChoice:hover{background:#f0f8f5}
+#catList{position:absolute;top:calc(100% + 8px);right:0;z-index:20;width:min(100%,840px);background:#fff;border:1px solid #d3e2dc;border-radius:14px;box-shadow:0 15px 50px #123c3021;padding:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:min(65vh,620px);overflow:auto;overscroll-behavior:contain}
+.catChoice{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:12px;padding:10px 12px;border-radius:8px;font-size:14px;min-height:44px;color:#28463e}
+.catChoice span{font-size:13px;color:#607970}
+.catChoice[aria-pressed=true]{background:#e0f2eb;color:#095f4e;font-weight:600}
+#labGrid article{border-color:#d9e4df}
+#labGrid article>div:first-child>div:first-child>span:first-child{background:#184f46;flex-shrink:0}
+#labGrid article>div:first-child>div:first-child>span:last-child{overflow-wrap:anywhere;min-width:0}
+@media(max-width:720px){
+#brandBtn>div:first-child{width:40px;height:40px;border-radius:12px}
+#brandBtn svg{width:25px;height:25px}
+#brandBtn>div:last-child>div:first-child{font-size:clamp(19px,5.4vw,24px)}
+#brandBtn>div:last-child>div+div{font-size:11px}
+#profileBar summary{gap:6px;font-size:13px}
+#profileStatus{flex-basis:100%;order:5}
+#profileBar #ageGroupBadge{font-size:12px}
+#profileFields :is(select,input){font-size:16px;max-width:100%}
+.catTitle h1{font-size:21px}.catTitle span{font-size:12px}.catTitle{margin-bottom:10px}
+.catTools{grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:14px}
+.catSearch,#catalogMenu summary{min-height:46px;padding-inline:12px}
+#catList{grid-template-columns:minmax(0,1fr);max-height:52vh}
+}
+</style>
+<style>
+#brandBtn>div:last-child>div+div{display:block;font-size:clamp(15px,1.25vw,16px);font-weight:500;color:#405e58;line-height:1.36;margin-top:5px;letter-spacing:0}
+#mast #brandBtn{min-width:0}
+#mast #brandBtn>div:last-child{overflow-wrap:anywhere}
+#installBar{background:#163b37;color:white;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:6px 14px;font:500 13px/1.4 system-ui,sans-serif}
+#installBar b{color:#fee6a2;font-size:12px;letter-spacing:1px}
+#homeInstall{color:white;border:1px solid #9abdba;background:#24544d;padding:6px 12px;border-radius:9px;font-weight:600}
+#homeInstall:hover{background:#39655e}
+#homeInstall[hidden],#nativeInstall[hidden],#installHelp:not([open]){display:none!important}
+#installHelp{position:fixed;inset:0;margin:auto;z-index:120;width:min(460px,92vw);max-height:85vh;max-height:85dvh;overflow:auto;overscroll-behavior:contain;padding:0;background:white;color:#1b3c36;border-radius:20px;box-shadow:0 12px 64px #092e3555;border:0}
+#installHelp::backdrop{background:#102c3470}
+.helpBody{padding:22px;line-height:1.48;font-size:15px}
+.helpBody h2{font-weight:650;font-size:23px;line-height:40px}
+#closeInstall{float:right;background:#eef5f3;width:40px;height:40px;font-size:23px;border-radius:50%}
+.helpBody p{margin:10px 0;color:#48625d}
+.helpBody summary{cursor:pointer;padding:12px 0;font-weight:600}
+.helpBody details{border-top:1px solid #dae5e0}
+.helpBody details p{margin-top:0}
+#installLink{width:100%;padding:10px;border-radius:9px;border:1px solid #cbdcd8;font-size:16px}
+#nativeInstall,#copyInstall{width:100%;border-radius:10px;background:#0f695c;color:white;padding:12px;margin:10px 0;font-weight:600}
+#installStatus:not(:empty){background:#edf7f3;padding:10px;border-radius:8px;color:#165648}
+@media(max-width:720px){
+ #brandBtn>div:last-child>div+div{font-size:clamp(13px,3.5vw,14px);margin-top:3px}
+ #installBar{justify-content:space-between;gap:4px!important}
+ #installBar span{order:3;width:100%;text-align:center}
+ #homeInstall{font-size:13px;min-height:38px}
+}
+</style>
+<style>#installBar:has(#homeInstall[hidden]){display:none}</style></head>
 <body class="min-h-screen flex flex-col">
 
   <!-- Header -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
-
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 min-h-[4.25rem] py-2 flex items-center justify-between gap-4">
+    <div id="installBar"><b>NEUROLAB</b><button type="button" id="homeInstall" hidden>На главный экран</button></div>
+    <div id="mast" class="max-w-6xl mx-auto px-4 sm:px-6 min-h-[4.25rem] py-2 flex items-center justify-between gap-4">
       <button id="brandBtn" type="button" class="flex items-center gap-3 text-left group focus:outline-none min-w-0">
         <div class="w-10 h-10 rounded-xl bg-teal-700 text-white flex items-center justify-center shadow-sm group-hover:bg-teal-800 transition-colors shrink-0">
           <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -179,16 +263,10 @@
     </div>
   </header>
 
-  <!-- Patient Profile Bar -->
-  <section class="bg-slate-900 text-white border-b border-slate-800 no-print">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-3 sm:gap-4">
-        <div class="flex items-center gap-2 text-teal-300 text-xs font-semibold uppercase tracking-wider">
-          <i data-lucide="user-check" class="w-4 h-4"></i>
-          <span>Профиль пациента</span>
-        </div>
-
-        <label class="flex items-center gap-2 text-sm">
+  <section id="profileBar" class="no-print">
+    <details class="max-w-6xl mx-auto px-4 sm:px-6">
+      <summary><i data-lucide="user-round"></i><strong>Профиль пациента</strong><span id="ageGroupBadge">Возраст не указан</span><span id="profileStatus"></span><i class="edit" data-lucide="chevron-down"></i></summary>
+      <div id="profileFields">        <label class="flex items-center gap-2 text-sm">
           <span class="text-slate-300">Возраст:</span>
           <input id="patientAgeInput" type="number" min="0" max="99" value="0"
             class="w-16 px-2 py-1 rounded-md bg-slate-800 border border-slate-700 text-white text-center font-semibold focus:outline-none focus:border-teal-400" />
@@ -219,13 +297,8 @@
         <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none" title="Во время прохождения теста пациент не увидит клиническое название методики">
           <input id="hideTestTitleToggle" type="checkbox" checked class="accent-teal-500 w-3.5 h-3.5 rounded" />
           <span>Скрывать название теста</span>
-        </label>
-      </div>
-
-      <div id="ageGroupBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-teal-900/60 text-teal-200 border border-teal-700/60">
-        Возраст не указан (0 лет)
-      </div>
-    </div>
+        </label></div>
+    </details>
   </section>
 
   <!-- Main Content -->
@@ -247,10 +320,7 @@
       </div>
       <div class="shrink-0 text-slate-400">История хранится локально в этом браузере</div>
     </div>
-    <div id="iosInstallHint" class="hidden border-t border-teal-100 bg-teal-50/70 px-4 py-2.5 text-center text-xs text-teal-900 no-print">
-      <span>Установите как приложение на iPhone: нажмите в Safari <strong>«Поделиться»</strong> → <strong>«На экран «Домой»»</strong></span>
-      <button id="dismissIosHintBtn" type="button" class="ml-3 px-2 py-0.5 rounded bg-white/80 border border-teal-200 text-teal-800 font-semibold hover:bg-white">Скрыть</button>
-    </div>
+
     <div class="border-t border-slate-100 py-2.5 text-center text-xs font-medium text-slate-600">
       Создано клиническим психологом Калмыковым Дмитрием Алексеевичем
     </div>
@@ -5780,6 +5850,10 @@ function severityClasses(color) {
   return map[color] || map.emerald;
 }
 
+function updateProfileSummary(){
+  const status=document.getElementById('profileStatus')
+  if(status)status.textContent=[state.profile.name.trim()?'Код указан':'',({male:'Мужской',female:'Женский'})[state.profile.sex],state.hideTestTitle?'Название теста скрыто':'Название теста видно'].filter(Boolean).join(' · ')
+}
 function updateHeaderBadges() {
   const badge = document.getElementById('historyCountBadge');
   if (badge) badge.textContent = String(state.history.length);
@@ -5790,8 +5864,9 @@ function updateHeaderBadges() {
       ? 'nav-btn px-3 py-2 rounded-lg text-sm font-semibold bg-teal-50 text-teal-800 transition-colors flex items-center gap-1.5'
       : 'nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors flex items-center gap-1.5';
   });
+  updateProfileSummary()
   const ageBadge = document.getElementById('ageGroupBadge');
-  if (ageBadge) ageBadge.textContent = (!state.profile.age || state.profile.age <= 0) ? 'Возраст не указан (0 лет)' : ('Возрастная группа: ' + getAgeGroupLabel(state.profile.age));
+  if (ageBadge) ageBadge.textContent = (!state.profile.age || state.profile.age <= 0) ? 'Возраст не указан' : (state.profile.age + ' лет · ' + getAgeGroupLabel(state.profile.age));
 }
 
 function destroyCharts() {
@@ -5845,12 +5920,6 @@ function renderCatalogView(cardsOnly=false) {
   });
 
   filtered.sort((a,b)=>LAB_GROUPS.findIndex(g=>g[0]===a.category)-LAB_GROUPS.findIndex(g=>g[0]===b.category));
-  const catButtons = CATEGORIES.map(c => {
-    const active = state.categoryFilter === c.id;
-    const cnt = c.id === 'all' ? TESTS.length : TESTS.filter(t => t.category === c.id).length;
-    return `<button type="button" data-cat="${c.id}" class="cat-filter-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors ${active ? 'bg-teal-700 text-white shadow-xs' : 'bg-white text-slate-700 border border-slate-200 hover:border-teal-400'}">${c.label} <span class="opacity-75">(${cnt})</span></button>`;
-  }).join('');
-
   const cards = filtered.length ? filtered.map(t => {
     const ageInfo = getSafeAgeStatus(t, state.profile.age);
     const agePill = ageInfo.status === 'valid'
@@ -5890,37 +5959,20 @@ function renderCatalogView(cardsOnly=false) {
     </div>
   `;
   if(cardsOnly)return cards;
+  const current=CATEGORIES.find(c=>c.id===state.categoryFilter)
+  const catButtons=CATEGORIES.map(c=>{
+    const count=c.id==='all'?TESTS.length:TESTS.filter(t=>t.category===c.id).length
+    return `<button type="button" class="catChoice" data-cat="${c.id}" aria-pressed="${current.id===c.id}">${c.label}<span>${count}</span></button>`
+  }).join('')
   return `
-    <div class="mb-6 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mb-1">Клинические психодиагностические методики</h1>
-          <p class="text-sm text-slate-600 max-w-2xl">
-            Опросники, задания и вопросы для беседы. Рабочие переводы отмечены отдельно. Разделов — ${CATEGORIES.length-1}.
-          </p>
-        </div>
-        <div class="flex items-center gap-3 shrink-0">
-          <div class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-center">
-            <div class="text-lg font-bold text-slate-900">${TESTS.length}</div>
-            <div class="text-xs text-slate-500">методик</div>
-          </div>
-          <div class="px-3.5 py-2 rounded-xl bg-teal-50 border border-teal-200 text-center">
-            <div class="text-lg font-bold text-teal-800">${state.history.length}</div>
-            <div class="text-xs text-teal-700">протоколов</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="mt-5 pt-4 border-t border-slate-100 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">${catButtons}</div>
-        <div class="relative lg:w-64 shrink-0">
-          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          <input id="searchTestsInput" type="text" value="${state.searchQuery.replace(/"/g, '&quot;')}" placeholder="Поиск (СМОЛ, Кеттелл, Равен, БАР...)"
-            class="w-full pl-9 pr-3 py-1.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-teal-600" />
-        </div>
-      </div>
+    <div class="catTitle"><h1>Каталог методик</h1><span id="catalogCount" aria-live="polite">Показано ${filtered.length} из ${TESTS.length}</span></div>
+    <div class="catTools">
+      <label class="catSearch"><i data-lucide="search"></i><input type="search" id="searchTestsInput" aria-label="Поиск методики" value="${escapeXml(state.searchQuery)}" placeholder="Название или код методики"></label>
+      <details id="catalogMenu">
+        <summary><i data-lucide="layers"></i>${current.id==='all'?'Все разделы · '+(CATEGORIES.length-1):current.label}<i class="down" data-lucide="chevron-down"></i></summary>
+        <div id="catList">${catButtons}</div>
+      </details>
     </div>
-
     <div id="labGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
       ${cards}
     </div>
@@ -5928,9 +5980,17 @@ function renderCatalogView(cardsOnly=false) {
 }
 
 function bindCatalogEvents(){
-  document.querySelectorAll('.cat-filter-btn').forEach(btn => {
-    btn.addEventListener('click', () => { state.categoryFilter = btn.getAttribute('data-cat'); render(); });
-  });
+  const menu=document.getElementById('catalogMenu')
+  const trigger=menu.querySelector('summary')
+  menu.onkeydown=e=>{if(e.key==='Escape'){menu.open=false;trigger.focus()}}
+  menu.onfocusout=e=>{if(e.relatedTarget&&!menu.contains(e.relatedTarget))menu.open=false}
+  menu.querySelectorAll('[data-cat]').forEach(btn=>{
+    btn.onclick=()=>{
+      state.categoryFilter=btn.dataset.cat
+      render()
+      document.querySelector('#catalogMenu summary').focus({preventScroll:true})
+    }
+  })
   const searchInput = document.getElementById('searchTestsInput');
   if (searchInput) {
     searchInput.addEventListener('input', (e) => {
@@ -5940,6 +6000,7 @@ function bindCatalogEvents(){
         if (!searchInput.isConnected) return
         const grid=document.getElementById('labGrid')
         grid.innerHTML=renderCatalogView(true)
+        document.getElementById("catalogCount").textContent="Показано "+grid.querySelectorAll("article").length+" из "+TESTS.length
         bindGrid()
         if(window.lucide) lucide.createIcons()
       },120)
@@ -9136,6 +9197,10 @@ function renderNormsView() {
 // ============================================================================
 
 function init() {
+  document.addEventListener('pointerdown',e=>{
+    const menu=document.getElementById('catalogMenu')
+    if(menu?.open&&!menu.contains(e.target))menu.open=false
+  })
   loadHistory();
   document.getElementById('brandBtn').addEventListener('click', () => { state.view = 'catalog'; render(); });
   document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -9162,7 +9227,7 @@ function init() {
   });
 
   document.getElementById('patientSexSelect').addEventListener('change', (e) => { state.profile.sex = e.target.value; render(); });
-  document.getElementById('patientNameInput').addEventListener('input', (e) => { state.profile.name = e.target.value; });
+  document.getElementById('patientNameInput').addEventListener('input', (e) => { state.profile.name = e.target.value; updateProfileSummary(); });
   const hideToggle = document.getElementById('hideTestTitleToggle');
   if (hideToggle) {
     hideToggle.checked = state.hideTestTitle;
@@ -9380,25 +9445,32 @@ function openConclusionModal() {
   });
 })();
 
-// PWA Service Worker & iOS install hint
-
-(function initIosInstallHint() {
-  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
-  let dismissed=false; try{ dismissed=localStorage.getItem('neurolab_ios_hint_dismissed')==='1' }catch{}
-  const hint = document.getElementById('iosInstallHint');
-  const dismissBtn = document.getElementById('dismissIosHintBtn');
-  if (hint && isIos && !isStandalone && !dismissed && !location.pathname.includes('/beta/')) {
-    hint.classList.remove('hidden');
-  }
-  if (dismissBtn && hint) {
-    dismissBtn.addEventListener('click', () => {
-      hint.classList.add('hidden');
-      try { localStorage.setItem('neurolab_ios_hint_dismissed', '1'); } catch (e) {}
-    });
-  }
-})();
-
 </script>
+<dialog id="installHelp" aria-labelledby="installHeading" class="no-print">
+  <div class="helpBody">
+    <button type="button" id="closeInstall" aria-label="Закрыть">×</button>
+    <h2 id="installHeading">Нейролаб</h2>
+    <p>Открывайте лабораторию с главного экрана. Для работы нужен интернет. История хранится локально. При открытии в другом браузере или приложении картотека может быть пустой.</p>
+    <p id="installStatus" aria-live="polite"></p>
+    <button type="button" id="nativeInstall" hidden>Установить приложение</button>
+    <details id="help-huawei"><summary>Huawei и HarmonyOS</summary>
+      <p>Откройте эту ссылку непосредственно в браузере планшета. В меню браузера найдите «Добавить на рабочий экран» или похожую команду и подтвердите действие.</p>
+      <p>Если значка нет, проверьте другие экраны и список приложений. В настройках планшета найдите «Ярлыки». Если есть разрешение на создание ярлыков, проверьте его для браузера. Названия зависят от версии системы.</p>
+      <p>На планшете может включаться режим «Версия для ПК». Попробуйте отключить его. Если команды нет, скопируйте ссылку в другой браузер или сохраните в закладках.</p>
+    </details>
+    <details id="help-android"><summary>Android</summary>
+      <p>Откройте ссылку в обычной вкладке Chrome. Нажмите ⋮ и выберите «Добавить на главный экран». Подтвердите «Установить» или «Создать ярлык», если доступно. Ищите приложение также в списке приложений.</p>
+    </details>
+    <details id="help-apple"><summary>iPhone и iPad</summary>
+      <p>В Safari откройте меню «Поделиться», выберите «На экран „Домой“», затем «Добавить». Если доступно, включите «Открывать как веб-приложение».</p>
+    </details>
+    <details id="help-desktop"><summary>Компьютер</summary>
+      <p>В Chrome или Edge проверьте значок установки в адресной строке или пункт установки сайта в меню браузера. Если их нет, добавьте страницу в закладки.</p>
+    </details>
+    <p>Если ссылка открылась внутри мессенджера, скопируйте её и откройте в браузере.</p>
+    <input id="installLink" aria-label="Адрес приложения" readonly>
+    <button type="button" id="copyInstall">Скопировать ссылку</button>
+  </div>
+</dialog>
 </body>
 </html>
