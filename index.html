@@ -5827,7 +5827,7 @@ function loadHistory() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) state.history = parsed;
+      if (Array.isArray(parsed)) { state.history = parsed; parsed.forEach(restoreCoding); }
     }
   } catch (e) { state.history = []; }
 }
@@ -7361,10 +7361,10 @@ function completeActiveTest(test, opts = {}) {
   };
 
   state.history.unshift(record);
-  saveHistory();
+  const persisted=saveHistory()!==false;
   state.activeResultRecord = record;
   if (opts.stayOnPatientDone) {
-    showToast('Предъявление «4-й лишний» сохранено в «Сохранённые протоколы»');
+    if(persisted)showToast('Ответы сохранены. Кодирование доступно в протоколах.');
     render();
     return;
   }
@@ -7502,7 +7502,7 @@ function renderFourthExtraCodingBlock(rec) {
       <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
         <div>
           <h2 class="text-sm font-bold text-slate-900">Кодирование и качественный анализ специалиста («4-й лишний»)</h2>
-          <p class="text-xs text-slate-600">Отметьте тип обобщения, который озвучил пациент по каждой карточке, и нажмите «Сохранить результат».</p>
+          <p class="text-xs text-slate-600">Для завершения отметьте все 15 карточек. Если есть пропуски, можно сохранить черновик.</p>
         </div>
 
       </div>
@@ -7574,12 +7574,60 @@ function renderLuria10CodingBlock(rec){
   </section>`
 }
 
+function scoreCoding(rec,answers){
+  const profile=rec.profile||state.profile
+  return TESTS.find(t=>t.id===rec.testId).score(answers,{...profile,age:getEffectiveAge(profile.age)})
+}
+
+// Rebuild a stale result only when all required codes were actually stored.
+function restoreCoding(rec){
+  if(!rec?.result?.pendingCoding||!rec.answers)return
+  const a=rec.answers
+  if(rec.testId==='fourth_extra'){
+    if(a._series==='B'||!FOURTH_EXTRA_TRIALS.every(t=>['cat','sit','lat','circ','para','res','div','err'].includes(a._feCoding?.[t.id])))return
+  }else if(rec.testId==='luria10'){
+    if(!a._luriaCoded||![a._luriaDelayed,a._luriaMediated].every(v=>Number.isInteger(v)&&v>=0&&v<=10))return
+  }else return
+  try{rec.result=scoreCoding(rec,a)}catch(e){console.warn('Не удалось пересчитать протокол')}
+}
+
+function commitCoding(rec,answers,archive){
+  const result=scoreCoding(rec,answers)
+  const old={answers:rec.answers,result:rec.result}
+  Object.assign(rec,{answers,result})
+  if(!state.history.includes(rec)||saveHistory(true)===false){
+    Object.assign(rec,old)
+    showToast('Не удалось сохранить оценки. Не закрывайте форму и повторите попытку.','error')
+    return false
+  }
+  render()
+  window.scrollTo(0,0)
+  if(result.pendingCoding){
+    const missing=FOURTH_EXTRA_TRIALS.map((t,i)=>answers._feCoding[t.id]?null:i+1).filter(Boolean)
+    showToast('Сохранен черновик. Пропущены карточки: '+missing.join(', '),'warning')
+    document.querySelector('[data-fe-row="'+FOURTH_EXTRA_TRIALS[missing[0]-1].id+'"] button')?.focus()
+  }else showToast('Кодирование завершено. Результат сохранен')
+  if(archive)openSavePatientModal(rec)
+  return true
+}
+
+function bindCodingActions(rec,save,submit){
+  const archive=document.getElementById('saveSingleProtocolBtn')
+  let dirty=false
+  archive.addEventListener('click',()=>dirty?submit(true):openSavePatientModal(rec))
+  save.addEventListener('click',()=>submit(false))
+  return ()=>{
+    dirty=true
+    archive.textContent='Сохранить оценки и в картотеку'
+  }
+}
+
 function bindLuriaCoding(rec){
   const save=document.getElementById('luriaSaveCodingBtn')
   if(!save)return
   const edit=save.closest('details'),note=document.getElementById('luriaQualNoteInput')
   const feedback=document.getElementById('prFeedback')
-  const dirty=()=>{feedback.textContent='Изменения не сохранены'}
+  const dirty=()=>{markDirty();feedback.textContent='Изменения не сохранены'}
   note.addEventListener('input',dirty)
   const fields=['delayed','mediated'].map(key=>{
     const buttons=Array.from(edit.querySelectorAll('[data-luria-'+key+']'))
@@ -7589,7 +7637,7 @@ function bindLuriaCoding(rec){
     }))
     return buttons
   })
-  save.addEventListener('click',()=>{
+  const markDirty=bindCodingActions(rec,save,archive=>{
     const selected=fields.map(list=>list.findIndex(b=>b.getAttribute('aria-pressed')==='true'))
     const missing=selected.indexOf(-1)
     if(missing!==-1){
@@ -7598,14 +7646,7 @@ function bindLuriaCoding(rec){
       return
     }
     const answers={...rec.answers,_luriaDelayed:selected[0],_luriaMediated:selected[1],_luriaNote:note.value.trim(),_luriaCoded:true}
-    const profile=rec.profile||state.profile
-    const result=TESTS.find(t=>t.id==='luria10').score(answers,{...profile,age:getEffectiveAge(profile.age)})
-    const old={answers:rec.answers,result:rec.result}
-    Object.assign(rec,{answers,result})
-    if(saveHistory(true)===false){Object.assign(rec,old);feedback.textContent='Не удалось сохранить. Повторите попытку.';return}
-    render()
-    window.scrollTo(0,0)
-    showToast('Результаты сохранены')
+    if(!commitCoding(rec,answers,archive))feedback.textContent='Не удалось сохранить. Повторите попытку.'
   })
 }
 
@@ -7644,7 +7685,7 @@ function renderResultView() {
           <span>Все методики</span>
         </button>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="saveSingleProtocolBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-700 hover:bg-teal-800 text-white shadow-xs transition-colors">Сохранить протокол</button>
+          <button type="button" id="saveSingleProtocolBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-700 hover:bg-teal-800 text-white shadow-xs transition-colors">${r.pendingCoding?"В картотеку как черновик":"В картотеку"}</button>
           <button type="button" id="copyReportBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 hover:border-teal-500 text-slate-700 flex items-center gap-1.5 transition-colors">
             <i data-lucide="copy" class="w-4 h-4"></i>
             <span>Копировать заключение</span>
@@ -7750,16 +7791,27 @@ function bindResultEvents() {
   if(pdfBtn)pdfBtn.addEventListener('click',()=>exportHistoryToWord(rec))
   document.getElementById('labSingle')?.addEventListener('click',()=>downloadWordDoc('Протокол',labWord([rec],getPatientDisplayName(getPatientKey(rec))),'neurolab_single.doc'))
   const saveSingleBtn = document.getElementById('saveSingleProtocolBtn');
-  if (saveSingleBtn) saveSingleBtn.addEventListener('click', () => openSavePatientModal(rec));
+  const feCalcBtn = document.getElementById('feCalculateSaveBtn');
+  if (!feCalcBtn && !document.getElementById('luriaSaveCodingBtn')) saveSingleBtn?.addEventListener('click', () => openSavePatientModal(rec));
+  if(feCalcBtn){
+  const codes={...rec.answers?._feCoding}
+  const note=document.getElementById('feQualNoteInput')
+  const markDirty=bindCodingActions(rec,feCalcBtn,archive=>{
+    commitCoding(rec,{...rec.answers,_feCoding:{...codes},_feNote:note.value.trim()},archive)
+  })
+  const updateCount=()=>{
+    const count=FOURTH_EXTRA_TRIALS.filter(t=>codes[t.id]).length
+    feCalcBtn.textContent=(count===FOURTH_EXTRA_TRIALS.length?'Сохранить результат':'Сохранить черновик')+' · '+count+'/'+FOURTH_EXTRA_TRIALS.length
+  }
+  updateCount()
+  note.addEventListener('input',markDirty)
   document.querySelectorAll('[data-fe-code-trial]').forEach(btn => {
     btn.addEventListener('click', () => {
       const tid = btn.getAttribute('data-fe-code-trial');
       const val = btn.getAttribute('data-fe-code-val');
-      if (!rec.answers) rec.answers = {};
-      if (!rec.answers._feCoding) rec.answers._feCoding = {};
-      rec.answers._feCoding[tid] = val;
-      const noteEl = document.getElementById('feQualNoteInput');
-      if (noteEl) rec.answers._feNote = noteEl.value;
+      codes[tid]=val
+      markDirty()
+      updateCount()
 
       // Update styles directly in DOM without re-rendering so scroll position never jumps!
       const rowEl = document.querySelector('[data-fe-row="' + tid + '"]');
@@ -7779,24 +7831,7 @@ function bindResultEvents() {
     });
   });
 
-  const feCalcBtn = document.getElementById('feCalculateSaveBtn');
-  if (feCalcBtn) {
-    feCalcBtn.addEventListener('click', () => {
-      if (!rec.answers) rec.answers = {};
-      if (!rec.answers._feCoding) rec.answers._feCoding = {};
-      const noteEl = document.getElementById('feQualNoteInput');
-      if (noteEl) rec.answers._feNote = noteEl.value.trim();
-
-      const testObj = TESTS.find(t => t.id === 'fourth_extra');
-      const scoringProfile = { ...(rec.profile || state.profile), age: getEffectiveAge((rec.profile || state.profile).age) };
-      rec.result = testObj.score(rec.answers, scoringProfile);
-      saveHistory();
-      showToast('Разметка сохранена');
-      render();
-    });
   }
-
-  
   bindLuriaCoding(rec)
 
   const openClsBtn = document.getElementById('openClassifierFromResultBtn');
