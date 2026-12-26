@@ -384,24 +384,25 @@ function renderSymptomMindMapBlock(latestMap){
   ${links.map((ids,i)=>`<p class="text-sm mt-2">${i+1}. ${ids.map(id=>e(latestMap[id].testCode)).join(' ↔ ')}</p>`).join('')}</section>`
 }
 
+function conclusionResult(rec){
+  const r=rec.result
+  if(rec.testId!=='fourth_extra')return r
+  // Older records include selected card names in the interpretation and notes.
+  const clean=s=>String(s??'').replace(/(№\d+) → [^,)]*/g,'$1')
+  return {...r,summary:clean(r.summary),keyBreakdown:(r.keyBreakdown||[]).map(k=>({...k,note:clean(k.note)}))}
+}
+
 function labWord(list,title,images=''){
   const e=escapeXml
   const latest=Object.fromEntries(list.filter(x=>!x.result.pendingCoding).map(x=>[x.testId,x]))
   const final=evaluateClinicalLinks(latest).map(l=>'<div class="box-indigo"><b>'+e(l.title)+'</b><p>'+e(l.text)+'</p></div>')
   const details=list.map((rec,i)=>{
-    const r=rec.result,p=rec.profile||{},name=`${i+1}. ${e(rec.testCode)} · ${e(rec.timestamp)}`
+    const r=conclusionResult(rec),p=rec.profile||{},name=`${i+1}. ${e(rec.testCode)} · ${e(rec.timestamp)}`
     const pd=r.pendingCoding||r.external?null:getProvisionalDiagnosis(rec)
     if(pd&&!pd.isNormal)final.push(`<div class="box-indigo"><p><b>${name}</b></p><p>${e(pd.headline)}</p>`+
       [['МКБ-10',pd.icd10],['МКБ-11',pd.icd11],['DSM-5',pd.dsm5],['Для уточнения',pd.diffNote]].filter(x=>x[1]).map(([a,b])=>`<p>${a} — ${e(b)}</p>`).join('')+'</div>')
     const fields=[['Показатель',r.primaryValue],['Уровень',r.level],['Интерпретация',r.summary],['Возраст и нормы',r.ageNote],
     [r.leadingTraits?.title||'Профиль',r.leadingTraits?.traits],['Основание',r.leadingTraits?.basis],['Рекомендации',r.recommendation],['Заметка специалиста',rec.doctorNote]]
-    if(rec.testId==='fourth_extra'&&rec.answers&&rec.answers._series!=='B'){
-
-      for(const trial of FOURTH_EXTRA_TRIALS){
-        const answer=rec.answers[trial.id]
-        if(answer)fields.push([trial.title,(trial.cards[answer.choiceIdx]?.label||'нет выбора')+' · '+(answer.timeSec??'—')+' с'])
-      }
-    }
     const rows=(r.keyBreakdown||[]).map(k=>`<tr><td>${e(k.label)}</td><td>${e(k.value)}</td><td>${e(k.note)}</td></tr>`).join('')
     return `<h2>${name}</h2><p><strong>${e(rec.testTitle)}</strong></p><p>Возраст — ${e(p.age||'не указан')} · Пол — ${p.sex==='female'?'женский':p.sex==='male'?'мужской':'не указан'}</p>
     ${r.safetyFlag?`<div class="box-warn"><b>Безопасность</b> ${e(r.safetyMessage)}</div>`:''}
