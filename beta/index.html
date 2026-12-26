@@ -249,6 +249,31 @@ body{background:#f6f8f7;color:#193630}
 @media(max-width:390px){.prScores{grid-template-columns:1fr}.prGroup+.prGroup{border-left:0}}
 @media print{#protocolPdfTarget{break-inside:auto;page-break-inside:auto}.prIntro,.prWords,tr{break-inside:avoid}.prEdit{display:none!important}}
 </style>
+<style>
+.answerReviewBtn,#answerReview button{border-radius:10px;border:1px solid #bcdad6;background:#f1faf8;color:#0c625b;font-weight:600;font-size:14px;padding:9px 13px;line-height:1.4}
+.answerReviewBtn:hover,#answerReview button:hover{background:#dff3ef}
+.prHistory .answerReviewBtn{font-size:12px;padding:7px 10px}
+.reviewActions{display:grid;gap:6px}
+#answerReview{position:fixed;margin:auto;width:min(720px,94vw);max-height:90vh;max-height:90dvh;border-radius:18px;color:#12243a;background:white;box-shadow:0 16px 52px #081c3033;padding:0;overflow-wrap:anywhere}
+#answerReview[open]{display:flex;flex-direction:column}
+#answerReview::backdrop{background:#11263888}
+body:has(#answerReview[open]){overflow:hidden}
+#answerReview header{border-bottom:1px solid #dde6eb;padding:18px 22px 12px}
+#answerReview button{float:right;margin-left:8px}
+#answerReview small{color:#0f766e;font-weight:600}
+#answerReview h2{font-size:20px;font-weight:700;margin:4px 0}
+#answerReview :is(p,output){font-size:13px;color:#51667b}
+#answerReview input{display:block;width:100%;border:1px solid #cedce3;padding:9px 12px;border-radius:10px;margin:12px 0 4px;font-size:16px}
+#answerReview ol{overflow:auto;overscroll-behavior:contain;padding:0 20px}
+#answerReview li:not([hidden]){display:grid;grid-template-columns:32px 1fr;gap:10px;padding:15px 0;font-size:15px;line-height:1.45}
+#answerReview li+li{border-top:1px solid #ebeff3}
+#answerReview li span{font-size:13px;color:#526479;font-variant-numeric:tabular-nums}
+#answerReview strong{display:block;color:#096962;margin-top:5px;font-weight:650}
+.reviewShape{width:52px;height:52px}
+.reviewShape svg{width:100%;height:100%}
+@media(max-width:520px){#answerReview header{padding:12px}#answerReview ol{padding:0 12px}#answerReview li:not([hidden]){gap:3px}}
+@media print{#answerReview[open],.answerReviewBtn,.prWords{display:none!important}}
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -426,7 +451,7 @@ body{background:#f6f8f7;color:#193630}
     </div>
   </div>
 
-<script src="./integration.js?v=release28"></script>
+<script src="./integration.js?v=review34"></script>
 <script>
 // ============================================================================
 // 1. НАУЧНЫЕ КАТЕГОРИИ ПСИХОДИАГНОСТИКИ
@@ -5908,6 +5933,7 @@ function render() {
   stopAllCognitiveTimers();
   destroyCharts();
   updateHeaderBadges();
+  document.getElementById('answerReview')?.close()
   const main = document.getElementById('appMain');
 
   if (state.view === 'catalog') {
@@ -5931,6 +5957,11 @@ function render() {
     main.innerHTML = renderNormsView();
   }
 
+  main.querySelectorAll('[data-review]').forEach(btn=>btn.onclick=()=>{
+    const rec=state.history.find(x=>String(x.id)===btn.dataset.review)
+    if(rec)openReview(rec)
+    else showToast('Запись недоступна','error')
+  })
   if (window.lucide && typeof window.lucide.createIcons === 'function') {
     window.lucide.createIcons();
   }
@@ -6250,6 +6281,7 @@ function bindSchulteEvents(test) {
     document.querySelectorAll('[data-schulte-num]').forEach(btn => {
       btn.addEventListener('click', () => {
         const clicked = Number(btn.getAttribute('data-schulte-num'));
+        logReview('t'+(s.times.length+1),clicked)
         if (clicked === s.nextNum) {
           s.nextNum++;
         } else if (clicked > s.nextNum) {
@@ -6390,6 +6422,7 @@ function bindStroopEvents(test) {
     const handleAns = (cid) => {
       const cur = st.trials[st.idx];
       const rt = performance.now() - st.tStart;
+      logReview('b'+st.block,[cur.word,cur.colorId,cid])
       if (cid === cur.colorId) st.rts.push(rt);
       else st.errors++;
       st.idx++;
@@ -6522,6 +6555,7 @@ function bindTmtEvents(test) {
     document.querySelectorAll('[data-tmt-idx]').forEach(el => {
       el.addEventListener('click', () => {
         const idx = Number(el.getAttribute('data-tmt-idx'));
+        logReview('part'+tm.part,tm.nodes[idx].label)
         if (idx === tm.nextIdx) {
           tm.nextIdx++;
           if (tm.nextIdx >= tm.nodes.length) {
@@ -6640,6 +6674,7 @@ function bindGoNoGoEvents(test) {
     }, 500 + Math.floor(Math.random() * 200)));
   } else if (g.phase === 'stim') {
     const advance = () => {
+      logReview('run',[g.seq[g.idx],g.responded])
       g.idx++;
       if (g.idx >= g.seq.length) { finishGng(); return; }
       g.phase = 'isi';
@@ -6794,6 +6829,7 @@ function renderFourthExtraStep(test) {
         <p class="text-sm text-slate-600 max-w-md mx-auto mb-6">
           Ответы зафиксированы. Вы можете переходить к следующей методике, а специалист выполнит качественный анализ позже в разделе «Сохранённые протоколы».
         </p>
+        <div class="mb-3">${reviewButton(state.activeResultRecord)}</div>
         <button type="button" id="feBackToCatalogDoneBtn" class="px-6 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition-colors">
           Перейти к выбору следующей методики
         </button>
@@ -6902,6 +6938,7 @@ function renderLuria10Step(test) {
         <p class="text-sm text-slate-600 max-w-md mx-auto mb-6">
           Результаты непосредственного заучивания отправлены в «Сохранённые протоколы». Через ~1 час откройте этот протокол, внесите отсроченное воспроизведение и опосредованное запоминание и нажмите «Рассчитать результат и сохранить».
         </p>
+        <div class="mb-3">${reviewButton(state.activeResultRecord)}</div>
         <button type="button" id="luriaBackToCatalogDoneBtn" class="px-6 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold transition-colors">
           Перейти к выбору следующей методики
         </button>
@@ -7148,9 +7185,9 @@ function renderTestView() {
     const funcTag = q.isFunctional ? `<span class="inline-block mb-2 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">Функциональная оценка (не входит в сумму)</span>` : '';
 
     const optionsHtml = opts.map((opt, idx) => {
-      const isSelected = selectedVal !== undefined && String(selectedVal) === String(opt.value);
+      const isSelected = selectedVal !== undefined && isAnswerSelected(test,q,idx,opt);
       return `
-        <button type="button" data-qid="${q.id}" data-val="${opt.value}"
+        <button type="button" data-qid="${q.id}" data-val="${opt.value}" data-choice="${idx}"
           class="answer-option-btn option-card w-full text-left p-4 rounded-xl border ${isSelected ? 'selected border-teal-700' : 'border-slate-200 bg-white'} flex items-center justify-between gap-3">
           <span class="text-sm sm:text-base font-medium text-slate-800">${opt.label}</span>
           <span class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 ${isSelected ? 'border-teal-700 bg-teal-700 text-white' : 'border-slate-300 text-slate-400 text-xs'}">
@@ -7185,10 +7222,10 @@ function renderTestView() {
     const allItemsHtml = test.questions.map((q, idx) => {
       const opts = q.options || test.defaultOptions;
       const selectedVal = state.currentAnswers[q.id];
-      const optsRow = opts.map(opt => {
-        const isSelected = selectedVal !== undefined && String(selectedVal) === String(opt.value);
+      const optsRow = opts.map((opt,idx) => {
+        const isSelected = selectedVal !== undefined && isAnswerSelected(test,q,idx,opt);
         return `
-          <button type="button" data-qid="${q.id}" data-val="${opt.value}"
+          <button type="button" data-qid="${q.id}" data-val="${opt.value}" data-choice="${idx}"
             class="answer-option-btn option-card px-3 py-2 rounded-lg border text-xs sm:text-sm font-medium text-left ${isSelected ? 'selected border-teal-700 text-teal-950' : 'border-slate-200 bg-white text-slate-700'}">
             ${opt.label}
           </button>
@@ -7278,6 +7315,10 @@ function bindTestEvents() {
       const qid = btn.getAttribute('data-qid');
       const val = btn.getAttribute('data-val');
       state.currentAnswers[qid] = isNaN(Number(val)) ? val : Number(val);
+      if(test.id==='eat26'){
+        const indices=state.currentAnswers._choiceIndex??={}
+        indices[qid]=Number(btn.dataset.choice)
+      }
       if ((state.testMode === 'step' || test.isVisualMatrix) && state.currentStepIndex < test.questions.length - 1) {
         state.currentStepIndex++;
       }
@@ -7614,6 +7655,108 @@ function bindLuriaCoding(rec){
   })
 }
 
+function reviewButton(rec){
+  if(!rec)return ''
+  return '<button type="button" class="answerReviewBtn no-print" aria-haspopup="dialog" data-review="'+escapeXml(rec.id)+'">Посмотреть протокол</button>'
+}
+
+function reviewRows(rec){
+  const t=TESTS.find(x=>x.id===rec.testId),a=rec.answers
+  if(!t||!a)return []
+  const rows=[],add=(q,v,shape)=>rows.push({q,v:v??'Нет записи',shape})
+  const color=id=>STROOP_COLORS.find(c=>c.id===id)?.word||'Неизвестно'
+  const manual=t.external&&(a.manual||!['itq','pcl5'].includes(t.id))
+  const set=LURIA_WORD_SETS.find(s=>s.id===Number(a._luriaSet??1))
+  const label=['Совсем нет','Немного','Умеренно','Довольно сильно','Крайне сильно']
+  for(const [i,q] of t.questions.entries()){
+    const v=a[q.id],log=a._reviewLog?.[q.id]
+    if(t.external){
+      if(t.id==='wais'&&a.form==='therapist'&&i===10)continue
+      const name=t.id==='itq'?(i<9?'P':'C')+(i%9+1):t.id==='whodas12'?'Итог':'Пункт '+(i+1)
+      if(manual)add(name,v)
+      else add((t.id==='itq'?name+' · ':'')+betaItems[t.id][i],label[v])
+    }else if(t.isFourthExtra){
+      const tr=FOURTH_EXTRA_TRIALS[i]
+      if(a._series==='B'){add(q.text,'Архивная серия B. Текст карточек недоступен.');continue}
+      const cards=(a._orders?.[q.id]||[0,1,2,3]).map(n=>tr.cards[n]?.label)
+      add(tr.title+' · '+cards.join(', '),v?.choiceIdx===null?'Устный ответ, выбор не записан':tr.cards[v?.choiceIdx]?.label)
+    }else if(t.isLuria10){
+      const extra=a['extra'+(i+1)]
+      add(q.text,Array.isArray(v)&&set?(v.length?v.map(n=>set.words[n]).join(', '):'Нет воспроизведенных слов')+(extra?' · Лишних слов: '+extra:''):null)
+    }else if(t.isLuscher){
+      add(q.text,Array.isArray(v)?v.map(n=>t.luscherColors.find(c=>c.num===n)?.name).join(' → '):null)
+    }else if(t.isVisualMatrix){
+      const shape=q.matrix.options[v]
+      add(q.text,shape?'Вариант '+(Number(v)+1):null,shape)
+    }else if(t.isSchulte||t.isTmt){
+      add(q.text+(v!=null?' · '+(t.isTmt?v.time:v)+' с':''),log?.length?log.join(' → '):'Последовательность нажатий не записана')
+    }else if(t.isStroop){
+      if(!log?.length)add(q.text,'Отдельные ответы не записаны')
+      else for(const [word,ink,choice] of log)add(q.text+' · «'+word+'», цвет текста '+color(ink),color(choice))
+    }else if(t.isGoNoGo){
+      if(!log?.length)add(q.text,'Отдельные реакции не записаны')
+      else for(const [go,pressed] of log)add(go?'GO':'NO-GO',pressed?'Нажатие':'Без нажатия')
+    }else{
+      const options=q.options||t.defaultOptions||[]
+      const matches=options.filter(o=>v!=null&&String(o.value)===String(v))
+      const chosen=options[a._choiceIndex?.[q.id]]
+      add(q.text,matches.includes(chosen)?chosen.label:matches.length===1?matches[0].label:matches.length>1?'Точный вариант не записан. Возможные ответы: '+matches.map(o=>o.label).join(', '):v==null?null:'Сохраненное значение: '+v)
+    }
+  }
+  if(t.isLuria10){
+    add('Отсроченное воспроизведение · оценка специалиста',a._luriaDelayed)
+    add('Опосредованное запоминание · оценка специалиста',a._luriaMediated)
+  }
+  return rows
+}
+
+function openReview(rec){
+  if(!rec||document.getElementById('answerReview'))return
+  const rows=reviewRows(rec),e=escapeXml
+  const dlg=document.createElement('dialog')
+  dlg.id='answerReview'
+  dlg.className='no-print'
+  dlg.setAttribute('aria-labelledby','reviewTitle')
+  const external=TESTS.find(t=>t.id===rec.testId)?.external
+  const manual=external&&(rec.answers?.manual||!['itq','pcl5'].includes(rec.testId))
+  dlg.innerHTML=`<header><button type="button" autofocus>Закрыть</button>
+    <small>Для специалиста · ${e(rec.timestamp)}</small>
+    <h2 id="reviewTitle">${e(rec.testCode||rec.testTitle)}</h2>
+    <p>${manual?'Оценки из готового бланка': 'Ответы и действия'} · Только для просмотра</p>
+    ${rows.length>10?'<input type="search" placeholder="Поиск по номеру, вопросу или ответу" aria-label="Поиск по протоколу">':''}
+    <output aria-live="polite"></output></header>
+    <ol>${rows.map(({q,v,shape},i)=>`<li><span>${i+1}</span><div>${e(q)}<strong>${shape?'<div class="reviewShape">'+renderShapeSvg(shape)+'</div>':''}${e(v)}</strong></div></li>`).join('')}</ol>
+    ${rows.length?'':'<p>Для этой записи ответы недоступны.</p>'}`
+  const input=dlg.querySelector('input')
+  if(input){
+    const list=dlg.querySelectorAll('li'),output=dlg.querySelector('output')
+    const norm=s=>s.toLowerCase().replace(/ё/g,'е').trim()
+    const keys=rows.map(({q,v},i)=>norm((i+1)+' '+q+' '+v))
+    input.oninput=()=>{
+      const term=norm(input.value)
+      let n=0
+      list.forEach((item,i)=>{item.hidden=!keys[i].includes(term);if(!item.hidden)n++})
+      output.textContent=n?'Показано '+n+' из '+rows.length:'Совпадений нет'
+      dlg.querySelector('ol').scrollTop=0
+    }
+    input.oninput()
+  }
+  dlg.querySelector('button').onclick=()=>dlg.close()
+  dlg.onclose=()=>dlg.remove()
+  document.body.append(dlg)
+  dlg.showModal()
+}
+
+function logReview(key,entry){
+  const log=state.currentAnswers._reviewLog??={}
+  ;(log[key]??=[]).push(entry)
+}
+
+function isAnswerSelected(t,q,idx,opt){
+  const index=state.currentAnswers._choiceIndex?.[q.id]
+  return index!=null?index===idx:String(state.currentAnswers[q.id])===String(opt.value)
+}
+
 function renderResultView() {
   const rec = state.activeResultRecord;
   if (!rec) return '<p>Протокол не найден.</p>';
@@ -7649,6 +7792,7 @@ function renderResultView() {
           <span>Все методики</span>
         </button>
         <div class="flex flex-wrap items-center gap-2">
+          ${reviewButton(rec)}
           <button type="button" id="saveSingleProtocolBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-700 hover:bg-teal-800 text-white shadow-xs transition-colors">${r.pendingCoding?"В картотеку как черновик":"В картотеку"}</button>
           <button type="button" id="copyReportBtn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 hover:border-teal-500 text-slate-700 flex items-center gap-1.5 transition-colors">
             <i data-lucide="copy" class="w-4 h-4"></i>
@@ -7801,7 +7945,7 @@ function bindResultEvents() {
   const openClsBtn = document.getElementById('openClassifierFromResultBtn');
   if (openClsBtn) openClsBtn.addEventListener('click', () => { state.view = 'classifier'; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   document.getElementById('copyReportBtn').addEventListener('click', () => {
-    const r = rec.result;
+    const r = conclusionResult(rec);
     const lines = [
       'ЛАБОРАТОРИЯ НЕЙРОНАУК — КЛИНИЧЕСКИЙ ПРОТОКОЛ',
       'Методика: ' + rec.testCode + ' (' + rec.testTitle + ')',
@@ -8198,7 +8342,8 @@ function renderHistoryView() {
             <div class="text-sm font-extrabold text-slate-900">${rec.result.primaryValue}</div>
             <span class="inline-block px-2 py-0.5 rounded-full text-xs font-semibold border ${sev.badge}">${rec.result.level}</span>
           </div>
-          <button type="button" data-view-rec="${rec.id}" class="view-rec-btn px-3 py-1.5 rounded-lg text-xs font-semibold ${rec.result.pendingCoding ? 'bg-amber-600 text-white hover:bg-amber-700' : 'bg-teal-50 text-teal-800 hover:bg-teal-100'} transition-colors">${rec.result.pendingCoding ? 'Закодировать протокол' : 'Открыть'}</button>
+          <div class="reviewActions"><button type="button" data-view-rec="${rec.id}" class="view-rec-btn px-3 py-1.5 rounded-lg text-xs font-semibold ${rec.result.pendingCoding ? 'bg-amber-600 text-white hover:bg-amber-700' : 'bg-teal-50 text-teal-800 hover:bg-teal-100'} transition-colors">${rec.result.pendingCoding ? 'Закодировать протокол' : 'Результаты'}</button>
+          ${reviewButton(rec)}</div>
           <button type="button" data-del-rec="${rec.id}" class="del-rec-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Удалить протокол">
             <i data-lucide="trash-2" class="w-4 h-4"></i>
           </button>
@@ -9376,8 +9521,8 @@ function buildClinicalConclusionText() {
     if (!list.length) return;
     lines.push(num + '. ' + title + ':');
     list.forEach(rec => {
-      lines.push('— ' + rec.testCode + ' · ' + rec.timestamp + ': ' + rec.result.primaryValue + ' (' + rec.result.level + '). ' + rec.result.summary);
-      for(const k of rec.result.keyBreakdown||[])lines.push('  • '+k.label+' — '+k.value+' '+(k.note||''));
+      lines.push('— ' + rec.testCode + ' · ' + rec.timestamp + ': ' + rec.result.primaryValue + ' (' + rec.result.level + '). ' + conclusionResult(rec).summary);
+      for(const k of conclusionResult(rec).keyBreakdown||[])lines.push('  • '+k.label+' — '+k.value+' '+(k.note||''));
       if (rec.result.leadingTraits) {
         lines.push('  Ведущие личностные черты (' + rec.result.leadingTraits.basis + '): ' + rec.result.leadingTraits.traits + '.');
       }
